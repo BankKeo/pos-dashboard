@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { dashboardKeys, rolesKeys, usersKeys } from '@/lib/query-keys';
+import { dashboardKeys, rolesKeys, storesKeys, usersKeys } from '@/lib/query-keys';
 import { usersApi } from '../api/users-api';
 import type { CreateUserInput, UpdateUserInput, UserListParams } from '../types/user';
 
@@ -26,6 +26,15 @@ export function useRoles() {
     queryKey: rolesKeys.list(),
     queryFn: ({ signal }) => usersApi.roles(signal),
     staleTime: 5 * 60_000,
+  });
+}
+
+export function useStores(enabled = true) {
+  return useQuery({
+    queryKey: storesKeys.list(),
+    queryFn: ({ signal }) => usersApi.stores(signal),
+    staleTime: 5 * 60_000,
+    enabled,
   });
 }
 
@@ -70,6 +79,34 @@ export function useDeleteUser() {
         queryClient.invalidateQueries({ queryKey: usersKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
       ]);
+    },
+  });
+}
+
+export function useSetUserActive() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ userId, isActive }: { userId: string; isActive: boolean }) =>
+      isActive ? usersApi.activate(userId) : usersApi.deactivate(userId),
+    onSuccess: async (user) => {
+      queryClient.setQueryData(usersKeys.detail(user.id), user);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: usersKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+      ]);
+    },
+  });
+}
+
+export function useResetUserPassword() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ userId, newPassword }: { userId: string; newPassword: string }) =>
+      usersApi.resetPassword(userId, newPassword),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     },
   });
 }

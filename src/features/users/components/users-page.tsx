@@ -7,12 +7,15 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
+  KeyRound,
   MoreHorizontal,
   Pencil,
   Plus,
   Search,
   Trash2,
+  UserCheck,
   UserRound,
+  UserX,
   Users as UsersIcon,
   X,
 } from 'lucide-react';
@@ -49,13 +52,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { PAGE_SIZE_OPTIONS } from '@/lib/constants';
 import { cn, formatDate, formatRelative } from '@/lib/utils';
-import { useDeleteUser, useRoles, useUsers } from '../hooks/use-users';
+import { useDeleteUser, useRoles, useSetUserActive, useStores, useUsers } from '../hooks/use-users';
 import type { UsersSearch } from '../schemas/user-schemas';
 import type { User, UserListParams, UserSortField } from '../types/user';
+import { ResetPasswordDialog } from './reset-password-dialog';
 import { UserFormDialog } from './user-form-dialog';
 import { UserRoleBadges, UserStatusBadge } from './user-badges';
 
@@ -97,13 +102,26 @@ function SortHeader({ label, field, currentField, order, onSort }: SortHeaderPro
 
 export function UsersPage({ search }: UsersPageProps) {
   const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
   const [searchInput, setSearchInput] = useState(search.search ?? '');
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | undefined>(undefined);
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [statusTarget, setStatusTarget] = useState<{
+    user: User;
+    isActive: boolean;
+  } | null>(null);
+  const [resetTarget, setResetTarget] = useState<User | null>(null);
   const debouncedSearch = useDebouncedValue(searchInput, 350);
+  const permissions = currentUser?.permissions ?? [];
+  const canCreate = permissions.includes('users.create');
+  const canUpdate = permissions.includes('users.update');
+  const canDelete = permissions.includes('users.delete');
+  const canViewStores = permissions.includes('stores.view');
   const rolesQuery = useRoles();
+  const storesQuery = useStores(canViewStores);
   const deleteUser = useDeleteUser();
+  const setUserActive = useSetUserActive();
 
   const params: UserListParams = {
     page: search.page,
@@ -111,6 +129,7 @@ export function UsersPage({ search }: UsersPageProps) {
     search: search.search,
     isActive: search.status ? search.status === 'active' : undefined,
     roleId: search.roleId,
+    storeId: search.storeId,
     sortBy: search.sortBy,
     sortOrder: search.sortOrder,
   };
@@ -122,7 +141,7 @@ export function UsersPage({ search }: UsersPageProps) {
   const totalPages = meta?.totalPages ?? 0;
   const from = total === 0 ? 0 : (search.page - 1) * search.limit + 1;
   const to = Math.min(search.page * search.limit, total);
-  const hasFilters = Boolean(search.search || search.status || search.roleId);
+  const hasFilters = Boolean(search.search || search.status || search.roleId || search.storeId);
 
   const updateSearch = (updates: Partial<UsersSearch>) => {
     const nextSearch: UsersSearch = {
@@ -131,6 +150,7 @@ export function UsersPage({ search }: UsersPageProps) {
       search: updates.search !== undefined ? updates.search : search.search,
       status: updates.status !== undefined ? updates.status : search.status,
       roleId: updates.roleId !== undefined ? updates.roleId : search.roleId,
+      storeId: updates.storeId !== undefined ? updates.storeId : search.storeId,
       sortBy: updates.sortBy ?? search.sortBy,
       sortOrder: updates.sortOrder ?? search.sortOrder,
     };
@@ -157,6 +177,7 @@ export function UsersPage({ search }: UsersPageProps) {
         search: nextSearch || undefined,
         status: search.status,
         roleId: search.roleId,
+        storeId: search.storeId,
         sortBy: search.sortBy,
         sortOrder: search.sortOrder,
       },
@@ -171,6 +192,7 @@ export function UsersPage({ search }: UsersPageProps) {
     search.sortBy,
     search.sortOrder,
     search.status,
+    search.storeId,
   ]);
 
   const clearFilters = () => {
@@ -223,16 +245,41 @@ export function UsersPage({ search }: UsersPageProps) {
     }
   };
 
+  const handleSetActive = async () => {
+    if (!statusTarget) {
+      return;
+    }
+
+    try {
+      await setUserActive.mutateAsync({
+        userId: statusTarget.user.id,
+        isActive: statusTarget.isActive,
+      });
+      toast.success(statusTarget.isActive ? 'User activated' : 'User deactivated', {
+        description: statusTarget.isActive
+          ? `${statusTarget.user.name} can sign in again.`
+          : `${statusTarget.user.name} has been signed out.`,
+      });
+      setStatusTarget(null);
+    } catch (error) {
+      toast.error(statusTarget.isActive ? 'Could not activate user' : 'Could not deactivate user', {
+        description: getApiErrorMessage(error, 'Please try again.'),
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Users"
         description="Manage staff accounts, roles and access to your stores."
         actions={
-          <Button onClick={openCreateDialog}>
-            <Plus />
-            Add user
-          </Button>
+          canCreate ? (
+            <Button onClick={openCreateDialog}>
+              <Plus />
+              Add user
+            </Button>
+          ) : undefined
         }
       />
 
@@ -291,6 +338,27 @@ export function UsersPage({ search }: UsersPageProps) {
               </SelectContent>
             </Select>
 
+            {canViewStores ? (
+              <Select
+                value={search.storeId ?? 'all'}
+                onValueChange={(value) =>
+                  updateSearch({ storeId: value === 'all' ? undefined : value, page: 1 })
+                }
+              >
+                <SelectTrigger className="w-[160px]" aria-label="Filter by store">
+                  <SelectValue placeholder="Store" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All stores</SelectItem>
+                  {storesQuery.data?.map((store) => (
+                    <SelectItem key={store.id} value={store.id}>
+                      {store.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : null}
+
             {hasFilters ? (
               <Button variant="ghost" size="sm" onClick={clearFilters}>
                 <X />
@@ -327,12 +395,12 @@ export function UsersPage({ search }: UsersPageProps) {
                   <Button variant="outline" onClick={clearFilters}>
                     Clear filters
                   </Button>
-                ) : (
+                ) : canCreate ? (
                   <Button onClick={openCreateDialog}>
                     <Plus />
                     Add user
                   </Button>
-                )
+                ) : undefined
               }
             />
           </div>
@@ -412,25 +480,45 @@ export function UsersPage({ search }: UsersPageProps) {
                             <MoreHorizontal />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuContent align="end" className="w-48">
                           <DropdownMenuItem asChild>
                             <Link to="/dashboard/users/$userId" params={{ userId: user.id }}>
                               <UserRound />
                               View details
                             </Link>
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => openEditDialog(user)}>
-                            <Pencil />
-                            Edit user
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => setDeleteTarget(user)}
-                          >
-                            <Trash2 />
-                            Delete user
-                          </DropdownMenuItem>
+                          {canUpdate ? (
+                            <DropdownMenuItem onClick={() => openEditDialog(user)}>
+                              <Pencil />
+                              Edit user
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canUpdate ? (
+                            <DropdownMenuItem
+                              disabled={currentUser?.id === user.id && user.isActive}
+                              onClick={() => setStatusTarget({ user, isActive: !user.isActive })}
+                            >
+                              {user.isActive ? <UserX /> : <UserCheck />}
+                              {user.isActive ? 'Deactivate user' : 'Activate user'}
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canUpdate ? (
+                            <DropdownMenuItem onClick={() => setResetTarget(user)}>
+                              <KeyRound />
+                              Reset password
+                            </DropdownMenuItem>
+                          ) : null}
+                          {canUpdate || canDelete ? <DropdownMenuSeparator /> : null}
+                          {canDelete ? (
+                            <DropdownMenuItem
+                              variant="destructive"
+                              disabled={currentUser?.id === user.id}
+                              onClick={() => setDeleteTarget(user)}
+                            >
+                              <Trash2 />
+                              Delete user
+                            </DropdownMenuItem>
+                          ) : null}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -518,6 +606,42 @@ export function UsersPage({ search }: UsersPageProps) {
         onConfirm={() => void handleDelete()}
         isPending={deleteUser.isPending}
         destructive
+      />
+
+      <ConfirmDialog
+        open={statusTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !setUserActive.isPending) {
+            setStatusTarget(null);
+          }
+        }}
+        title={statusTarget?.isActive ? 'Activate user' : 'Deactivate user'}
+        description={
+          statusTarget?.isActive ? (
+            <>
+              <strong>{statusTarget.user.name}</strong> will be able to sign in again.
+            </>
+          ) : (
+            <>
+              <strong>{statusTarget?.user.name}</strong> will be signed out immediately and cannot
+              sign in until reactivated.
+            </>
+          )
+        }
+        confirmLabel={statusTarget?.isActive ? 'Activate user' : 'Deactivate user'}
+        onConfirm={() => void handleSetActive()}
+        isPending={setUserActive.isPending}
+        destructive={!statusTarget?.isActive}
+      />
+
+      <ResetPasswordDialog
+        open={resetTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setResetTarget(null);
+          }
+        }}
+        user={resetTarget}
       />
     </div>
   );

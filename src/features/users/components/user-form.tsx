@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, Loader2 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { PasswordInput } from '@/components/shared/password-input';
@@ -19,10 +19,17 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { applyApiFieldErrors, getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
-import { useCreateUser, useRoles, useUpdateUser } from '../hooks/use-users';
+import { useCreateUser, useRoles, useStores, useUpdateUser } from '../hooks/use-users';
 import { createUserFormSchema, type UserFormValues } from '../schemas/user-schemas';
 import type { User } from '../types/user';
 
@@ -36,6 +43,7 @@ interface UserFormProps {
 export function UserForm({ mode, user, onSuccess, onCancel }: UserFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const rolesQuery = useRoles();
+  const storesQuery = useStores();
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const schema = useMemo(() => createUserFormSchema(mode), [mode]);
@@ -49,10 +57,15 @@ export function UserForm({ mode, user, onSuccess, onCancel }: UserFormProps) {
       phone: user?.phone ?? '',
       password: '',
       roleIds: user?.roles.map((role) => role.id) ?? [],
+      storeIds: user?.stores.map((store) => store.id) ?? [],
+      defaultStoreId: user?.defaultStoreId ?? '',
       isActive: user?.isActive ?? true,
     },
   });
 
+  const assignedStoreIds = useWatch({ control: form.control, name: 'storeIds' });
+  const assignedStores =
+    storesQuery.data?.filter((store) => assignedStoreIds.includes(store.id)) ?? [];
   const isPending = createUser.isPending || updateUser.isPending;
 
   const onSubmit = async (values: UserFormValues) => {
@@ -64,6 +77,8 @@ export function UserForm({ mode, user, onSuccess, onCancel }: UserFormProps) {
       email: values.email,
       phone: values.phone?.trim() ? values.phone.trim() : null,
       roleIds: values.roleIds,
+      storeIds: values.storeIds,
+      defaultStoreId: values.defaultStoreId ? values.defaultStoreId : null,
       isActive: values.isActive,
     };
 
@@ -238,6 +253,106 @@ export function UserForm({ mode, user, onSuccess, onCancel }: UserFormProps) {
                 <p className="text-destructive text-sm">Could not load roles.</p>
               ) : null}
               <FormDescription>Select at least one role for this account.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="storeIds"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Store access</FormLabel>
+              {storesQuery.isPending ? (
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                  <Loader2 className="size-3.5 animate-spin" />
+                  Loading stores…
+                </div>
+              ) : null}
+              {storesQuery.isError ? (
+                <p className="text-destructive text-sm">Could not load stores.</p>
+              ) : null}
+              {storesQuery.isSuccess && storesQuery.data.length === 0 ? (
+                <p className="text-muted-foreground text-sm">No stores are available.</p>
+              ) : null}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {storesQuery.data?.map((store) => {
+                  const checked = field.value.includes(store.id);
+
+                  return (
+                    <label
+                      key={store.id}
+                      className={cn(
+                        'hover:bg-muted/50 flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm transition-colors',
+                        checked && 'border-primary/40 bg-primary/5',
+                      )}
+                    >
+                      <Checkbox
+                        checked={checked}
+                        onCheckedChange={(next) => {
+                          const nextStoreIds =
+                            next === true
+                              ? [...field.value, store.id]
+                              : field.value.filter((storeId) => storeId !== store.id);
+
+                          field.onChange(nextStoreIds);
+
+                          const defaultStoreId = form.getValues('defaultStoreId');
+
+                          if (defaultStoreId && !nextStoreIds.includes(defaultStoreId)) {
+                            form.setValue('defaultStoreId', '', { shouldValidate: true });
+                          }
+                        }}
+                        className="mt-0.5"
+                      />
+                      <span className="min-w-0 space-y-0.5">
+                        <span className="block font-medium">{store.name}</span>
+                        <span className="text-muted-foreground block text-xs">
+                          {store.code}
+                          {store.isActive ? '' : ' · inactive'}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <FormDescription>
+                Assign one or more stores. Leave empty for no store access.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="defaultStoreId"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Default store</FormLabel>
+              <Select
+                value={field.value || 'none'}
+                onValueChange={(value) => field.onChange(value === 'none' ? '' : value)}
+                disabled={assignedStores.length === 0}
+              >
+                <FormControl>
+                  <SelectTrigger className="w-full" aria-label="Default store">
+                    <SelectValue placeholder="No default store" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="none">No default store</SelectItem>
+                  {assignedStores.map((store) => (
+                    <SelectItem key={store.id} value={store.id}>
+                      {store.name} ({store.code})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormDescription>
+                The default store must be one of the assigned stores.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}

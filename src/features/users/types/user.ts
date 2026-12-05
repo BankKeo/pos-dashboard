@@ -15,6 +15,15 @@ export interface UserStore {
   name: string;
 }
 
+export interface Store {
+  id: string;
+  code: string;
+  name: string;
+  isActive: boolean;
+  description?: string | null;
+  city?: string | null;
+}
+
 export interface User {
   id: string;
   name: string;
@@ -39,6 +48,7 @@ export interface UserListParams {
   search?: string;
   isActive?: boolean;
   roleId?: string;
+  storeId?: string;
   sortBy: UserSortField;
   sortOrder: SortOrder;
 }
@@ -51,6 +61,8 @@ export interface CreateUserInput {
   phone?: string | null;
   isActive?: boolean;
   roleIds: string[];
+  storeIds?: string[];
+  defaultStoreId?: string | null;
 }
 
 export interface UpdateUserInput {
@@ -60,6 +72,8 @@ export interface UpdateUserInput {
   phone?: string | null;
   isActive?: boolean;
   roleIds?: string[];
+  storeIds?: string[];
+  defaultStoreId?: string | null;
 }
 
 export interface Role {

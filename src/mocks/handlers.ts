@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import type { AuthResult, AuthUser } from '@/features/auth/types/auth';
 import type { DashboardSummary } from '@/features/dashboard/types/dashboard';
-import type { Role, User, UserSortField } from '@/features/users/types/user';
+import type { Role, User, UserSortField, UserStore } from '@/features/users/types/user';
 import type { ApiErrorDetail } from '@/types/api';
 import { MOCK_STORES } from './data';
 import { getMockDatabase, recordMockActivity, saveMockDatabase } from './db';
@@ -82,6 +82,8 @@ const createUserSchema = z.object({
   phone: z.string().trim().max(30).nullable().optional(),
   isActive: z.boolean().optional(),
   roleIds: z.array(z.string()).min(1, 'At least one role is required'),
+  storeIds: z.array(z.string()).optional(),
+  defaultStoreId: z.string().nullable().optional(),
 });
 
 const updateUserSchema = z
@@ -92,8 +94,12 @@ const updateUserSchema = z
     phone: z.string().trim().max(30).nullable(),
     isActive: z.boolean(),
     roleIds: z.array(z.string()).min(1, 'At least one role is required'),
+    storeIds: z.array(z.string()),
+    defaultStoreId: z.string().nullable(),
   })
   .partial();
+
+const resetPasswordSchema = z.object({ newPassword: passwordSchema });
 
 const refreshSchema = z.object({
   refreshToken: z.string().min(1),
@@ -164,11 +170,31 @@ function rolesByIds(roleIds: string[]): MockRoleRecord[] {
   const database = getMockDatabase();
   const roles = database.roles.filter((role) => roleIds.includes(role.id));
 
-  if (roles.length !== roleIds.length) {
+  if (roles.length !== new Set(roleIds).size) {
     fail(400, 'INVALID_ROLE', 'One or more roles do not exist');
   }
 
   return roles;
+}
+
+function storesByIds(storeIds: string[]): UserStore[] {
+  const uniqueIds = new Set(storeIds);
+  const stores = MOCK_STORES.filter((store) => uniqueIds.has(store.id));
+
+  if (stores.length !== uniqueIds.size) {
+    fail(400, 'INVALID_STORE', 'One or more stores do not exist');
+  }
+
+  return stores;
+}
+
+function assertValidDefaultStore(
+  defaultStoreId: string | null | undefined,
+  storeIds: string[],
+): void {
+  if (defaultStoreId && !storeIds.includes(defaultStoreId)) {
+    fail(400, 'INVALID_DEFAULT_STORE', 'The default store must be one of the assigned stores');
+  }
 }
 
 function applyRoles(user: MockUserRecord, roles: MockRoleRecord[]): void {
@@ -413,6 +439,7 @@ function listUsers(request: MockRequest): MockResponse {
         ? false
         : undefined;
   const roleId = String(request.params.roleId ?? '').trim();
+  const storeId = String(request.params.storeId ?? '').trim();
   const sortByParam = String(request.params.sortBy ?? 'createdAt');
   const sortBy = (
     ['createdAt', 'updatedAt', 'name', 'username', 'email', 'lastLoginAt'] as UserSortField[]
@@ -438,6 +465,10 @@ function listUsers(request: MockRequest): MockResponse {
 
   if (roleId) {
     users = users.filter((user) => user.roles.some((role) => role.id === roleId));
+  }
+
+  if (storeId) {
+    users = users.filter((user) => user.stores.some((store) => store.id === storeId));
   }
 
   users.sort((left: User, right: User) => {
@@ -478,6 +509,12 @@ function createUser(request: MockRequest): MockResponse {
   ensureUniqueContact(input);
 
   const roles = rolesByIds(input.roleIds);
+  const storeIds = [...new Set(input.storeIds ?? [])];
+  const stores = storesByIds(storeIds);
+  const defaultStoreId = input.defaultStoreId ?? null;
+
+  assertValidDefaultStore(defaultStoreId, storeIds);
+
   const now = new Date().toISOString();
   const user: MockUserRecord = {
     id: crypto.randomUUID(),
@@ -487,10 +524,10 @@ function createUser(request: MockRequest): MockResponse {
     phone: input.phone ?? null,
     isActive: input.isActive ?? true,
     lastLoginAt: null,
-    defaultStoreId: MOCK_STORES[0]!.id,
+    defaultStoreId,
     roles: [],
     permissions: [],
-    stores: [MOCK_STORES[0]!],
+    stores,
     createdAt: now,
     updatedAt: now,
     password: input.password,
@@ -550,6 +587,23 @@ function updateUser(request: MockRequest, userId: string): MockResponse {
     applyRoles(user, rolesByIds(input.roleIds));
   }
 
+  let finalStoreIds = user.stores.map((store) => store.id);
+
+  if (input.storeIds !== undefined) {
+    const stores = storesByIds([...new Set(input.storeIds)]);
+    user.stores = stores;
+    finalStoreIds = stores.map((store) => store.id);
+
+    if (user.defaultStoreId && !finalStoreIds.includes(user.defaultStoreId)) {
+      user.defaultStoreId = null;
+    }
+  }
+
+  if (input.defaultStoreId !== undefined) {
+    assertValidDefaultStore(input.defaultStoreId, finalStoreIds);
+    user.defaultStoreId = input.defaultStoreId;
+  }
+
   user.updatedAt = new Date().toISOString();
   saveMockDatabase();
   recordMockActivity({
@@ -585,6 +639,76 @@ function deleteUser(request: MockRequest, userId: string): MockResponse {
   });
 
   return { status: 204 };
+}
+
+function setUserActive(request: MockRequest, userId: string, isActive: boolean): MockResponse {
+  const actor = requireUser(request);
+  const user = getUserOrThrow(userId);
+
+  if (!isActive && user.id === actor.id) {
+    fail(400, 'SELF_DEACTIVATION', 'You cannot deactivate your own account');
+  }
+
+  if (!isActive && systemUserRoleCodes(user).includes('SUPER_ADMIN')) {
+    fail(409, 'LAST_ADMIN', 'The super administrator cannot be deactivated');
+  }
+
+  user.isActive = isActive;
+  user.updatedAt = new Date().toISOString();
+  saveMockDatabase();
+  recordMockActivity({
+    type: 'user.updated',
+    actorName: actor.name,
+    targetName: user.name,
+    message: isActive ? `${user.name} was activated` : `${user.name} was deactivated`,
+  });
+
+  return { status: 200, data: { data: toPublicUser(user) } };
+}
+
+function resetUserPassword(request: MockRequest, userId: string): MockResponse {
+  const actor = requireUser(request);
+  const user = getUserOrThrow(userId);
+  const input = parseOrThrow(resetPasswordSchema, request.body);
+
+  user.password = input.newPassword;
+  saveMockDatabase();
+  recordMockActivity({
+    type: 'user.updated',
+    actorName: actor.name,
+    targetName: user.name,
+    message: `${user.name}’s password was reset`,
+  });
+
+  return { status: 204 };
+}
+
+function getStoreList(request: MockRequest): MockResponse {
+  requireUser(request);
+
+  const search = String(request.params.search ?? '')
+    .trim()
+    .toLowerCase();
+  const stores = MOCK_STORES.map((store) => ({
+    ...store,
+    isActive: true,
+    description: null,
+    city: null,
+  }))
+    .filter(
+      (store) =>
+        !search ||
+        [store.name, store.code, store.city ?? ''].join(' ').toLowerCase().includes(search),
+    )
+    .sort((left, right) => left.name.localeCompare(right.name));
+
+  return {
+    status: 200,
+    data: {
+      data: stores,
+      meta: { page: 1, limit: stores.length, total: stores.length, totalPages: 1 },
+    },
+  };
 }
 
 function getRoleList(request: MockRequest): MockResponse {
@@ -691,12 +815,32 @@ export function handleMockRequest(request: MockRequest): MockResponse {
     return getRoleList(request);
   }
 
+  if (method === 'get' && path === '/stores') {
+    return getStoreList(request);
+  }
+
   if (method === 'get' && path === '/users') {
     return listUsers(request);
   }
 
   if (method === 'post' && path === '/users') {
     return createUser(request);
+  }
+
+  const activeMatch = path.match(/^\/users\/([^/]+)\/(activate|deactivate)$/);
+
+  if (method === 'post' && activeMatch?.[1] && activeMatch[2]) {
+    return setUserActive(
+      request,
+      decodeURIComponent(activeMatch[1]),
+      activeMatch[2] === 'activate',
+    );
+  }
+
+  const passwordMatch = path.match(/^\/users\/([^/]+)\/password$/);
+
+  if (method === 'patch' && passwordMatch?.[1]) {
+    return resetUserPassword(request, decodeURIComponent(passwordMatch[1]));
   }
 
   const userMatch = path.match(/^\/users\/([^/]+)$/);

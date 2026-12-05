@@ -13,9 +13,15 @@ export const endpoints = {
   users: {
     list: '/users',
     detail: (userId: string) => `/users/${userId}`,
+    activate: (userId: string) => `/users/${userId}/activate`,
+    deactivate: (userId: string) => `/users/${userId}/deactivate`,
+    resetPassword: (userId: string) => `/users/${userId}/password`,
   },
   roles: {
     list: '/roles',
+  },
+  stores: {
+    list: '/stores',
   },
   auditLogs: {
     list: '/audit-logs',

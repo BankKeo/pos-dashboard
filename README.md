@@ -125,7 +125,11 @@ Implemented endpoints:
 | GET    | `/users/:id`            | User detail                              |
 | PATCH  | `/users/:id`            | Update a user                            |
 | DELETE | `/users/:id`            | Delete a user                            |
+| POST   | `/users/:id/activate`   | Activate a user                          |
+| POST   | `/users/:id/deactivate` | Deactivate a user and revoke sessions    |
+| PATCH  | `/users/:id/password`   | Reset a user password                    |
 | GET    | `/roles`                | Role options                             |
+| GET    | `/stores`               | Store options                            |
 | GET    | `/dashboard/summary`    | Dashboard statistics, activity and roles |
 
 Seeded accounts cover `SUPER_ADMIN`, `ADMIN`, `MANAGER`, `CASHIER` and `STOCK_KEEPER`
@@ -219,8 +223,10 @@ src/
 - Login, registration (demo), logout and protected routes
 - Session restoration, automatic token refresh and change-password flow
 - Dashboard with statistics, recent activity, role distribution and newest members
-- Users list with debounced search, status/role filters, sorting and pagination
+- Users list with debounced search, status/role/store filters, sorting and pagination
 - Create, edit and delete users with confirmation
+- Activate/deactivate accounts and reset user passwords
+- Assign roles and stores, including a validated default store
 - User detail page with overview, roles, permissions and store assignments
 - Responsive desktop sidebar and mobile sheet navigation
 - Light/dark/system theme

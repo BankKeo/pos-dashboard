@@ -1,18 +1,25 @@
 import { useState } from 'react';
 
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   ArrowLeft,
   CalendarDays,
   Clock3,
+  KeyRound,
   Mail,
+  MoreHorizontal,
   Pencil,
   Phone,
   ShieldCheck,
   Store,
+  Trash2,
+  UserCheck,
   UserRound,
+  UserX,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { PageHeader } from '@/components/shared/page-header';
@@ -20,20 +27,79 @@ import { UserAvatar } from '@/components/shared/user-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error';
 import { DEFAULT_USERS_SEARCH } from '@/features/users/schemas/user-schemas';
 import { formatDate, formatDateTime, formatRelative } from '@/lib/utils';
-import { useUser } from '../hooks/use-users';
+import { useDeleteUser, useSetUserActive, useUser } from '../hooks/use-users';
+import { ResetPasswordDialog } from './reset-password-dialog';
 import { UserFormDialog } from './user-form-dialog';
 import { UserRoleBadges, UserStatusBadge } from './user-badges';
 
 export function UserDetailPage({ userId }: { userId: string }) {
+  const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const userQuery = useUser(userId);
+  const deleteUser = useDeleteUser();
+  const setUserActive = useSetUserActive();
   const user = userQuery.data;
+  const permissions = currentUser?.permissions ?? [];
+  const canUpdate = permissions.includes('users.update');
+  const canDelete = permissions.includes('users.delete');
+  const isSelf = Boolean(user && currentUser?.id === user.id);
+
+  const handleDelete = async () => {
+    if (!user) {
+      return;
+    }
+
+    try {
+      await deleteUser.mutateAsync(user.id);
+      toast.success('User deleted', { description: `${user.name} was removed.` });
+      setDeleteOpen(false);
+      await navigate({ to: '/dashboard/users', search: DEFAULT_USERS_SEARCH });
+    } catch (error) {
+      toast.error('Could not delete user', {
+        description: getApiErrorMessage(error, 'Please try again.'),
+      });
+    }
+  };
+
+  const handleSetActive = async () => {
+    if (!user) {
+      return;
+    }
+
+    const nextActive = !user.isActive;
+
+    try {
+      await setUserActive.mutateAsync({ userId: user.id, isActive: nextActive });
+      toast.success(nextActive ? 'User activated' : 'User deactivated', {
+        description: nextActive
+          ? `${user.name} can sign in again.`
+          : `${user.name} has been signed out.`,
+      });
+      setStatusOpen(false);
+    } catch (error) {
+      toast.error(nextActive ? 'Could not activate user' : 'Could not deactivate user', {
+        description: getApiErrorMessage(error, 'Please try again.'),
+      });
+    }
+  };
 
   if (userQuery.isPending) {
     return (
@@ -86,10 +152,51 @@ export function UserDetailPage({ userId }: { userId: string }) {
         title={user.name}
         description={`@${user.username} · ${user.email}`}
         actions={
-          <Button onClick={() => setEditOpen(true)}>
-            <Pencil />
-            Edit user
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canUpdate ? (
+              <Button onClick={() => setEditOpen(true)}>
+                <Pencil />
+                Edit user
+              </Button>
+            ) : null}
+            {canUpdate || canDelete ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" aria-label="More user actions">
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  {canUpdate ? (
+                    <DropdownMenuItem onClick={() => setResetOpen(true)}>
+                      <KeyRound />
+                      Reset password
+                    </DropdownMenuItem>
+                  ) : null}
+                  {canUpdate ? (
+                    <DropdownMenuItem
+                      disabled={isSelf && user.isActive}
+                      onClick={() => setStatusOpen(true)}
+                    >
+                      {user.isActive ? <UserX /> : <UserCheck />}
+                      {user.isActive ? 'Deactivate user' : 'Activate user'}
+                    </DropdownMenuItem>
+                  ) : null}
+                  {canUpdate && canDelete ? <DropdownMenuSeparator /> : null}
+                  {canDelete ? (
+                    <DropdownMenuItem
+                      variant="destructive"
+                      disabled={isSelf}
+                      onClick={() => setDeleteOpen(true)}
+                    >
+                      <Trash2 />
+                      Delete user
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+          </div>
         }
       />
 
@@ -274,6 +381,54 @@ export function UserDetailPage({ userId }: { userId: string }) {
       </div>
 
       <UserFormDialog open={editOpen} onOpenChange={setEditOpen} user={user} />
+
+      <ResetPasswordDialog open={resetOpen} onOpenChange={setResetOpen} user={user} />
+
+      <ConfirmDialog
+        open={statusOpen}
+        onOpenChange={(open) => {
+          if (!open && !setUserActive.isPending) {
+            setStatusOpen(false);
+          }
+        }}
+        title={user.isActive ? 'Deactivate user' : 'Activate user'}
+        description={
+          user.isActive ? (
+            <>
+              <strong>{user.name}</strong> will be signed out immediately and cannot sign in until
+              reactivated.
+            </>
+          ) : (
+            <>
+              <strong>{user.name}</strong> will be able to sign in again.
+            </>
+          )
+        }
+        confirmLabel={user.isActive ? 'Deactivate user' : 'Activate user'}
+        onConfirm={() => void handleSetActive()}
+        isPending={setUserActive.isPending}
+        destructive={user.isActive}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={(open) => {
+          if (!open && !deleteUser.isPending) {
+            setDeleteOpen(false);
+          }
+        }}
+        title="Delete user"
+        description={
+          <>
+            This permanently deletes <strong>{user.name}</strong> and revokes their access. This
+            action cannot be undone.
+          </>
+        }
+        confirmLabel="Delete user"
+        onConfirm={() => void handleDelete()}
+        isPending={deleteUser.isPending}
+        destructive
+      />
     </div>
   );
 }

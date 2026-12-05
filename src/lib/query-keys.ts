@@ -22,3 +22,8 @@ export const rolesKeys = {
   all: ['roles'] as const,
   list: () => [...rolesKeys.all, 'list'] as const,
 };
+
+export const storesKeys = {
+  all: ['stores'] as const,
+  list: () => [...storesKeys.all, 'list'] as const,
+};

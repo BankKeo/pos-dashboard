@@ -1,11 +1,15 @@
 export { UserDetailPage } from './components/user-detail-page';
 export { UserFormDialog } from './components/user-form-dialog';
+export { ResetPasswordDialog } from './components/reset-password-dialog';
 export { UsersPage } from './components/users-page';
 export { UserStatusBadge, UserRoleBadges } from './components/user-badges';
 export {
   useCreateUser,
   useDeleteUser,
+  useResetUserPassword,
   useRoles,
+  useSetUserActive,
+  useStores,
   useUpdateUser,
   useUser,
   useUsers,
@@ -19,6 +23,7 @@ export {
 export type {
   CreateUserInput,
   Role,
+  Store,
   UpdateUserInput,
   User,
   UserListParams,
