@@ -47,3 +47,20 @@ export const registerSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required').max(128),
+    newPassword: passwordField,
+    confirmPassword: z.string().min(1, 'Confirm your new password'),
+  })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords do not match',
+  })
+  .refine((values) => values.currentPassword !== values.newPassword, {
+    path: ['newPassword'],
+    message: 'New password must be different from the current password',
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

@@ -1,6 +1,7 @@
 import type { AuthTokenPair, AuthUser } from '@/features/auth/types/auth';
 
-export type AuthActivityType = 'user.created' | 'user.updated' | 'user.deleted' | 'auth.login';
+export type AuthActivityType =
+  'user.created' | 'user.updated' | 'user.deleted' | 'auth.login' | 'auth.password_changed';
 
 export interface MockRoleRecord {
   id: string;

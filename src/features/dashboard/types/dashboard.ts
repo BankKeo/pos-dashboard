@@ -8,7 +8,8 @@ export interface DashboardStats {
   activeRate: number;
 }
 
-export type DashboardActivityType = 'user.created' | 'user.updated' | 'user.deleted' | 'auth.login';
+export type DashboardActivityType =
+  'user.created' | 'user.updated' | 'user.deleted' | 'auth.login' | 'auth.password_changed';
 
 export interface DashboardActivity {
   id: string;

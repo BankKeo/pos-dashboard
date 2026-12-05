@@ -1,4 +1,4 @@
-import { UserCheck, UserPlus, UserX, Users } from 'lucide-react';
+import { ShieldAlert, UserCheck, UserPlus, UserX, Users } from 'lucide-react';
 
 import { Link } from '@tanstack/react-router';
 
@@ -39,9 +39,26 @@ import { UserRoleBadges, UserStatusBadge } from '@/features/users/components/use
 
 export function DashboardOverview() {
   const { user } = useAuth();
-  const summaryQuery = useDashboardSummary();
+  const canViewUsers = user?.permissions.includes('users.view') ?? false;
+  const summaryQuery = useDashboardSummary(canViewUsers);
   const data = summaryQuery.data;
   const firstName = user?.name.split(' ')[0] ?? 'there';
+
+  if (!canViewUsers) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Dashboard"
+          description={`Signed in as ${user?.name ?? 'team member'}.`}
+        />
+        <EmptyState
+          icon={ShieldAlert}
+          title="Admin access required"
+          description="Your role does not include permission to view team metrics. You can still manage your account from the profile menu."
+        />
+      </div>
+    );
+  }
 
   if (summaryQuery.isPending) {
     return (

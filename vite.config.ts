@@ -26,9 +26,27 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: false,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        headers: {
+          Origin: 'http://localhost:3000',
+        },
+      },
+    },
   },
   preview: {
     port: 4173,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        headers: {
+          Origin: 'http://localhost:3000',
+        },
+      },
+    },
   },
   build: {
     chunkSizeWarningLimit: 700,

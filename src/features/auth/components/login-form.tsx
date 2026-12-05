@@ -136,10 +136,10 @@ export function LoginForm() {
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="space-y-0.5">
                   <p className="text-sm font-medium">Demo access</p>
-                  <p className="text-muted-foreground font-mono text-xs break-words">
+                  <p className="text-muted-foreground font-mono text-xs wrap-break-word">
                     {DEMO_CREDENTIALS.email}
                   </p>
-                  <p className="text-muted-foreground font-mono text-xs break-words">
+                  <p className="text-muted-foreground font-mono text-xs wrap-break-word">
                     {DEMO_CREDENTIALS.password}
                   </p>
                 </div>

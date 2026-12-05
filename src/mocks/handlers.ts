@@ -99,6 +99,16 @@ const refreshSchema = z.object({
   refreshToken: z.string().min(1),
 });
 
+const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required').max(128),
+    newPassword: passwordSchema,
+  })
+  .refine((input) => input.currentPassword !== input.newPassword, {
+    message: 'New password must be different from the current password',
+    path: ['newPassword'],
+  });
+
 function parseOrThrow<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
   const result = schema.safeParse(body);
 
@@ -136,12 +146,17 @@ function toPublicUser(user: MockUserRecord): AuthUser {
 }
 
 function toRoleResponse(role: MockRoleRecord): Role {
+  const userCount = getMockDatabase().users.filter((user) =>
+    user.roles.some((userRole) => userRole.id === role.id),
+  ).length;
+
   return {
     id: role.id,
     code: role.code,
     name: role.name,
     description: role.description,
     isSystem: role.isSystem,
+    _count: { users: userCount },
   };
 }
 
@@ -360,6 +375,26 @@ function handleRefresh(request: MockRequest): MockResponse {
 
 function handleMe(request: MockRequest): MockResponse {
   return { status: 200, data: { data: toPublicUser(requireUser(request)) } };
+}
+
+function handleChangePassword(request: MockRequest): MockResponse {
+  const user = requireUser(request);
+  const input = parseOrThrow(changePasswordSchema, request.body);
+
+  if (user.password !== input.currentPassword) {
+    fail(400, 'INVALID_PASSWORD', 'Current password is incorrect');
+  }
+
+  user.password = input.newPassword;
+  user.updatedAt = new Date().toISOString();
+  saveMockDatabase();
+  recordMockActivity({
+    type: 'auth.password_changed',
+    actorName: user.name,
+    message: `${user.name} changed their password`,
+  });
+
+  return { status: 204 };
 }
 
 function listUsers(request: MockRequest): MockResponse {
@@ -642,6 +677,10 @@ export function handleMockRequest(request: MockRequest): MockResponse {
 
   if (method === 'get' && path === '/auth/me') {
     return handleMe(request);
+  }
+
+  if (method === 'post' && path === '/auth/change-password') {
+    return handleChangePassword(request);
   }
 
   if (method === 'get' && path === '/dashboard/summary') {

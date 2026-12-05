@@ -76,11 +76,11 @@ localStorage.removeItem('coffee-pos.mock-db.v1');
 Copy `.env.example` to `.env`. All variables are validated with Zod at startup
 (`src/app/config/env.ts`).
 
-| Variable            | Default                        | Description                                                    |
-| ------------------- | ------------------------------ | -------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | Versioned Coffee POS API base URL (no trailing slash)          |
-| `VITE_API_MODE`     | `mock`                         | `mock` uses the bundled example API; `live` calls the real API |
-| `VITE_APP_NAME`     | `Coffee POS`                   | Name shown in the app and document title                       |
+| Variable            | Default                        | Description                                                          |
+| ------------------- | ------------------------------ | -------------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | API base path; absolute URL or root-relative path for the Vite proxy |
+| `VITE_API_MODE`     | `mock`                         | `mock` uses the bundled example API; `live` calls the real API       |
+| `VITE_APP_NAME`     | `Coffee POS`                   | Name shown in the app and document title                             |
 
 > Only non-secret values belong in `VITE_*` variables. They are embedded in the client
 > bundle. Never put JWT secrets, database credentials or private keys in the frontend.
@@ -112,42 +112,58 @@ sibling Coffee POS API:
 
 Implemented endpoints:
 
-| Method | Path                 | Description                              |
-| ------ | -------------------- | ---------------------------------------- |
-| POST   | `/auth/login`        | Email/password login                     |
-| POST   | `/auth/register`     | Self-registration (mock mode only)       |
-| POST   | `/auth/refresh`      | Rotate tokens                            |
-| POST   | `/auth/logout`       | Revoke session                           |
-| GET    | `/auth/me`           | Current user with roles and permissions  |
-| GET    | `/users`             | Paginated search, filter and sort        |
-| POST   | `/users`             | Create a user                            |
-| GET    | `/users/:id`         | User detail                              |
-| PATCH  | `/users/:id`         | Update a user                            |
-| DELETE | `/users/:id`         | Delete a user                            |
-| GET    | `/roles`             | Role options                             |
-| GET    | `/dashboard/summary` | Dashboard statistics, activity and roles |
+| Method | Path                    | Description                              |
+| ------ | ----------------------- | ---------------------------------------- |
+| POST   | `/auth/login`           | Email/password login                     |
+| POST   | `/auth/register`        | Self-registration (mock mode only)       |
+| POST   | `/auth/refresh`         | Rotate tokens                            |
+| POST   | `/auth/logout`          | Revoke session                           |
+| GET    | `/auth/me`              | Current user with roles and permissions  |
+| POST   | `/auth/change-password` | Change password and revoke sessions      |
+| GET    | `/users`                | Paginated search, filter and sort        |
+| POST   | `/users`                | Create a user                            |
+| GET    | `/users/:id`            | User detail                              |
+| PATCH  | `/users/:id`            | Update a user                            |
+| DELETE | `/users/:id`            | Delete a user                            |
+| GET    | `/roles`                | Role options                             |
+| GET    | `/dashboard/summary`    | Dashboard statistics, activity and roles |
 
 Seeded accounts cover `SUPER_ADMIN`, `ADMIN`, `MANAGER`, `CASHIER` and `STOCK_KEEPER`
 roles across two stores, with active/inactive users, recent activity and join dates.
 
 ## Using the real API
 
-Set:
+Start the Coffee POS API, then use the Vite proxy for local development:
+
+```dotenv
+# .env
+VITE_API_MODE=live
+VITE_API_BASE_URL=/api/v1
+```
+
+`vite.config.ts` proxies `/api` to `http://localhost:3000`, so the browser calls the
+same origin (`http://localhost:5173`) and CORS is not involved. The proxy is configured
+for both `npm run dev` and `npm run preview`.
+
+For a direct connection instead:
 
 ```dotenv
 VITE_API_MODE=live
 VITE_API_BASE_URL=http://localhost:3000/api/v1
 ```
 
-Then make sure the Coffee POS API is running and its `CORS_ORIGINS` includes the
-dashboard origin (default Vite origin: `http://localhost:5173`).
+Then add the dashboard origin (default `http://localhost:5173`) to the API's
+`CORS_ORIGINS` and restart the API.
 
-Live mode uses the real contracts for login, current user, users and roles. Note:
+Live mode uses the real contracts for login, logout, token refresh, current user,
+change password, users, roles and audit logs. The dashboard builds its summary from
+`GET /users`, `GET /roles` and `GET /audit-logs`; mock mode uses the example
+`GET /dashboard/summary` endpoint. Note:
 
 - The current backend does not expose public self-registration; administrators create
   users from **Users → Add user**. The register screen is therefore a mock/demo feature.
-- `GET /dashboard/summary` is a dashboard-specific example endpoint. A live deployment
-  should implement it server-side or replace it with report endpoints.
+- For very large teams, prefer a server-side aggregate endpoint over deriving the
+  dashboard from paginated user data.
 
 ## Architecture
 
@@ -201,7 +217,7 @@ src/
 ## Features
 
 - Login, registration (demo), logout and protected routes
-- Session restoration and automatic token refresh
+- Session restoration, automatic token refresh and change-password flow
 - Dashboard with statistics, recent activity, role distribution and newest members
 - Users list with debounced search, status/role filters, sorting and pagination
 - Create, edit and delete users with confirmation

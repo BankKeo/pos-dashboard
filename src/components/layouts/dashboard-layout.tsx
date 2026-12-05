@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react';
 
 import { Link, Outlet, useMatchRoute, useNavigate, useRouterState } from '@tanstack/react-router';
-import { ChevronDown, LayoutDashboard, LogOut, Menu, UserRound, Users } from 'lucide-react';
+import {
+  ChevronDown,
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
 import { env, isMockApi } from '@/app/config/env';
 import { FullPageLoader } from '@/components/shared/loading';
@@ -26,17 +35,35 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { ChangePasswordDialog } from '@/features/auth/components/change-password-dialog';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { cn } from '@/lib/utils';
 
-const NAV_ITEMS = [
+interface NavItem {
+  to: '/dashboard' | '/dashboard/users';
+  label: string;
+  icon: LucideIcon;
+  exact: boolean;
+  requiredPermission?: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { to: '/dashboard/users', label: 'Users', icon: Users, exact: false },
-] as const;
+  {
+    to: '/dashboard/users',
+    label: 'Users',
+    icon: Users,
+    exact: false,
+    requiredPermission: 'users.view',
+  },
+];
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
   const matchRoute = useMatchRoute();
+  const navItems = NAV_ITEMS.filter(
+    (item) => !item.requiredPermission || user?.permissions.includes(item.requiredPermission),
+  );
 
   return (
     <div className="bg-sidebar text-sidebar-foreground flex h-full flex-col">
@@ -48,7 +75,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <p className="text-muted-foreground px-3 pt-2 pb-2 text-xs font-medium tracking-wider uppercase">
           Workspace
         </p>
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = Boolean(matchRoute({ to: item.to, fuzzy: !item.exact }));
 
@@ -106,6 +133,7 @@ function pageTitle(pathname: string): string {
 
 export function DashboardLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const { user, status, logout } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -179,6 +207,10 @@ export function DashboardLayout() {
                         My profile
                       </Link>
                     </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => setPasswordDialogOpen(true)}>
+                      <KeyRound />
+                      Change password
+                    </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       variant="destructive"
@@ -213,6 +245,8 @@ export function DashboardLayout() {
           </footer>
         </div>
       </div>
+
+      <ChangePasswordDialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen} />
     </Sheet>
   );
 }

@@ -5,6 +5,7 @@ export const endpoints = {
     refresh: '/auth/refresh',
     logout: '/auth/logout',
     me: '/auth/me',
+    changePassword: '/auth/change-password',
   },
   dashboard: {
     summary: '/dashboard/summary',
@@ -15,5 +16,8 @@ export const endpoints = {
   },
   roles: {
     list: '/roles',
+  },
+  auditLogs: {
+    list: '/audit-logs',
   },
 } as const;

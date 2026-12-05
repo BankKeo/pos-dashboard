@@ -7,7 +7,13 @@ import { authKeys } from '@/lib/query-keys';
 import { authApi } from '../api/auth-api';
 import { authStore } from '../auth-store';
 import { clearAuthTokens, getRefreshToken, setAuthTokens } from '../token-store';
-import type { AuthResult, AuthUser, LoginInput, RegisterInput } from '../types/auth';
+import type {
+  AuthResult,
+  AuthUser,
+  ChangePasswordInput,
+  LoginInput,
+  RegisterInput,
+} from '../types/auth';
 
 function applyAuthResult(result: AuthResult, queryClient: ReturnType<typeof useQueryClient>): void {
   setAuthTokens(result);
@@ -61,5 +67,11 @@ export function useRegister() {
   return useMutation({
     mutationFn: (input: RegisterInput) => authApi.register(input),
     onSuccess: (result) => applyAuthResult(result, queryClient),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: ChangePasswordInput) => authApi.changePassword(input),
   });
 }

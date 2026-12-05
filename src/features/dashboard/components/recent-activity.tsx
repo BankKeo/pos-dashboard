@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { LogIn, Pencil, Trash2, UserPlus } from 'lucide-react';
+import { KeyRound, LogIn, Pencil, Trash2, UserPlus } from 'lucide-react';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn, formatRelative } from '@/lib/utils';
@@ -21,6 +21,10 @@ const ACTIVITY_META: Record<DashboardActivityType, { icon: LucideIcon; className
   'auth.login': {
     icon: LogIn,
     className: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+  },
+  'auth.password_changed': {
+    icon: KeyRound,
+    className: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
   },
 };
 

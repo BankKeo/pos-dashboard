@@ -33,6 +33,15 @@ export interface RegisterInput {
   password: string;
 }
 
+export interface RefreshTokenInput {
+  refreshToken: string;
+}
+
+export interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface AuthResult extends AuthTokenPair {
   user: AuthUser;
 }
