@@ -49,6 +49,34 @@ To reset mock data, run this in the browser console and reload:
 localStorage.removeItem('coffee-pos.mock-db.v1');
 ```
 
+## Run with Docker
+
+The included `Dockerfile` builds the static bundle and serves it with nginx, which also
+proxies `/api`, `/health` and `/ready` to the API.
+
+```bash
+# Start the API stack first (in pos-api)
+cd ../pos-api && docker compose up -d --build && cd ../pos-dashboard
+
+# Build and start the dashboard
+docker compose up -d --build
+
+# Tail logs or stop
+docker compose logs -f dashboard
+docker compose down
+```
+
+Open <http://localhost:5173>. nginx forwards API calls to
+`http://host.docker.internal:3000`, so the API must be running on host port `3000` (or set
+`API_UPSTREAM`). Useful overrides:
+
+| Variable            | Default                            | Description                             |
+| ------------------- | ---------------------------------- | --------------------------------------- |
+| `DASHBOARD_PORT`    | `5173`                             | Host port for the dashboard             |
+| `API_UPSTREAM`      | `http://host.docker.internal:3000` | API origin used by the nginx proxy      |
+| `VITE_API_BASE_URL` | `/api/v1`                          | API path baked into the bundle at build |
+| `VITE_API_MODE`     | `live`                             | `live` or `mock`                        |
+
 ## Stack
 
 | Concern       | Technology                                    |

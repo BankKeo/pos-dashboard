@@ -1,0 +1,42 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Proxy API traffic to the Coffee POS API published on the Docker host.
+    # Start the API with `docker compose up` in ../../pos-api first.
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location = /health {
+        proxy_pass ${API_UPSTREAM}/health;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+    }
+
+    location = /ready {
+        proxy_pass ${API_UPSTREAM}/ready;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+    }
+
+    # Hashed Vite assets can be cached aggressively.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # SPA fallback for client-side routes.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
