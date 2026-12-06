@@ -369,8 +369,6 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
 
       return [...current, { product, quantity: 1 }];
     });
-    setSearch('');
-    searchRef.current?.focus();
   };
 
   const handleScannerEnter = () => {
