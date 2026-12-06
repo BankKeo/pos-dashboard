@@ -35,7 +35,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/components/ui/**/*.{ts,tsx}', 'src/routes/**/*.{ts,tsx}'],
+    files: [
+      'src/components/ui/**/*.{ts,tsx}',
+      'src/routes/**/*.{ts,tsx}',
+      'src/components/shared/resource-badges.tsx',
+      'src/features/stores/selected-store-context.tsx',
+    ],
     rules: {
       'react-refresh/only-export-components': 'off',
     },

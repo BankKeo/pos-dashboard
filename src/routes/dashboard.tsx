@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { DashboardLayout } from '@/components/layouts/dashboard-layout';
+import { SelectedStoreProvider } from '@/features/stores/selected-store-context';
 
 export const Route = createFileRoute('/dashboard')({
   beforeLoad: ({ context }) => {
@@ -8,5 +9,13 @@ export const Route = createFileRoute('/dashboard')({
       throw redirect({ to: '/login' });
     }
   },
-  component: DashboardLayout,
+  component: DashboardRoute,
 });
+
+function DashboardRoute() {
+  return (
+    <SelectedStoreProvider>
+      <DashboardLayout />
+    </SelectedStoreProvider>
+  );
+}

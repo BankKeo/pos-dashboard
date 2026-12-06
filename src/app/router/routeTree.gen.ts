@@ -14,6 +14,41 @@ import { Route as DashboardRouteImport } from './../../routes/dashboard';
 import { Route as LoginRouteImport } from './../../routes/login';
 import { Route as RegisterRouteImport } from './../../routes/register';
 import { Route as DashboardIndexRouteImport } from './../../routes/dashboard/index';
+import { Route as DashboardAuditLogsRouteImport } from './../../routes/dashboard/audit-logs';
+import { Route as DashboardCustomersRouteImport } from './../../routes/dashboard/customers';
+import { Route as DashboardHealthRouteImport } from './../../routes/dashboard/health';
+import { Route as DashboardHeldSalesRouteImport } from './../../routes/dashboard/held-sales';
+import { Route as DashboardPaymentsRouteImport } from './../../routes/dashboard/payments';
+import { Route as DashboardPermissionsRouteImport } from './../../routes/dashboard/permissions';
+import { Route as DashboardPosRouteImport } from './../../routes/dashboard/pos';
+import { Route as DashboardReceiptsRouteImport } from './../../routes/dashboard/receipts';
+import { Route as DashboardRefundsRouteImport } from './../../routes/dashboard/refunds';
+import { Route as DashboardRegistersRouteImport } from './../../routes/dashboard/registers';
+import { Route as DashboardReportsRouteImport } from './../../routes/dashboard/reports';
+import { Route as DashboardRolesRouteImport } from './../../routes/dashboard/roles';
+import { Route as DashboardSettingsRouteImport } from './../../routes/dashboard/settings';
+import { Route as DashboardShiftsRouteImport } from './../../routes/dashboard/shifts';
+import { Route as DashboardStoresRouteImport } from './../../routes/dashboard/stores';
+import { Route as DashboardSuppliersRouteImport } from './../../routes/dashboard/suppliers';
+import { Route as DashboardCatalogBrandsRouteImport } from './../../routes/dashboard/catalog/brands';
+import { Route as DashboardCatalogCategoriesRouteImport } from './../../routes/dashboard/catalog/categories';
+import { Route as DashboardCatalogDiscountsRouteImport } from './../../routes/dashboard/catalog/discounts';
+import { Route as DashboardCatalogProductsRouteImport } from './../../routes/dashboard/catalog/products';
+import { Route as DashboardCatalogTaxesRouteImport } from './../../routes/dashboard/catalog/taxes';
+import { Route as DashboardCatalogUnitsRouteImport } from './../../routes/dashboard/catalog/units';
+import { Route as DashboardFinanceCashTransactionsRouteImport } from './../../routes/dashboard/finance/cash-transactions';
+import { Route as DashboardFinanceExpenseCategoriesRouteImport } from './../../routes/dashboard/finance/expense-categories';
+import { Route as DashboardFinanceExpensesRouteImport } from './../../routes/dashboard/finance/expenses';
+import { Route as DashboardInventoryIndexRouteImport } from './../../routes/dashboard/inventory/index';
+import { Route as DashboardInventoryAdjustmentsRouteImport } from './../../routes/dashboard/inventory/adjustments';
+import { Route as DashboardInventoryCountsRouteImport } from './../../routes/dashboard/inventory/counts';
+import { Route as DashboardInventoryGoodsReceiptsRouteImport } from './../../routes/dashboard/inventory/goods-receipts';
+import { Route as DashboardInventoryMovementsRouteImport } from './../../routes/dashboard/inventory/movements';
+import { Route as DashboardInventoryPurchaseOrdersRouteImport } from './../../routes/dashboard/inventory/purchase-orders';
+import { Route as DashboardInventoryTransfersRouteImport } from './../../routes/dashboard/inventory/transfers';
+import { Route as DashboardInventoryWarehousesRouteImport } from './../../routes/dashboard/inventory/warehouses';
+import { Route as DashboardSalesIndexRouteImport } from './../../routes/dashboard/sales/index';
+import { Route as DashboardSalesSaleIdRouteImport } from './../../routes/dashboard/sales/$saleId';
 import { Route as DashboardUsersIndexRouteImport } from './../../routes/dashboard/users/index';
 import { Route as DashboardUsersUserIdRouteImport } from './../../routes/dashboard/users/$userId';
 
@@ -42,6 +77,194 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any);
+const DashboardAuditLogsRoute = DashboardAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardCustomersRoute = DashboardCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardHealthRoute = DashboardHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardHeldSalesRoute = DashboardHeldSalesRouteImport.update({
+  id: '/held-sales',
+  path: '/held-sales',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardPaymentsRoute = DashboardPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardPermissionsRoute = DashboardPermissionsRouteImport.update({
+  id: '/permissions',
+  path: '/permissions',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardPosRoute = DashboardPosRouteImport.update({
+  id: '/pos',
+  path: '/pos',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardReceiptsRoute = DashboardReceiptsRouteImport.update({
+  id: '/receipts',
+  path: '/receipts',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardRefundsRoute = DashboardRefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardRegistersRoute = DashboardRegistersRouteImport.update({
+  id: '/registers',
+  path: '/registers',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardReportsRoute = DashboardReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardRolesRoute = DashboardRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardShiftsRoute = DashboardShiftsRouteImport.update({
+  id: '/shifts',
+  path: '/shifts',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardStoresRoute = DashboardStoresRouteImport.update({
+  id: '/stores',
+  path: '/stores',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardSuppliersRoute = DashboardSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardCatalogBrandsRoute = DashboardCatalogBrandsRouteImport.update({
+  id: '/catalog/brands',
+  path: '/catalog/brands',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardCatalogCategoriesRoute =
+  DashboardCatalogCategoriesRouteImport.update({
+    id: '/catalog/categories',
+    path: '/catalog/categories',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardCatalogDiscountsRoute =
+  DashboardCatalogDiscountsRouteImport.update({
+    id: '/catalog/discounts',
+    path: '/catalog/discounts',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardCatalogProductsRoute =
+  DashboardCatalogProductsRouteImport.update({
+    id: '/catalog/products',
+    path: '/catalog/products',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardCatalogTaxesRoute = DashboardCatalogTaxesRouteImport.update({
+  id: '/catalog/taxes',
+  path: '/catalog/taxes',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardCatalogUnitsRoute = DashboardCatalogUnitsRouteImport.update({
+  id: '/catalog/units',
+  path: '/catalog/units',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardFinanceCashTransactionsRoute =
+  DashboardFinanceCashTransactionsRouteImport.update({
+    id: '/finance/cash-transactions',
+    path: '/finance/cash-transactions',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardFinanceExpenseCategoriesRoute =
+  DashboardFinanceExpenseCategoriesRouteImport.update({
+    id: '/finance/expense-categories',
+    path: '/finance/expense-categories',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardFinanceExpensesRoute =
+  DashboardFinanceExpensesRouteImport.update({
+    id: '/finance/expenses',
+    path: '/finance/expenses',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryIndexRoute = DashboardInventoryIndexRouteImport.update({
+  id: '/inventory/',
+  path: '/inventory/',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardInventoryAdjustmentsRoute =
+  DashboardInventoryAdjustmentsRouteImport.update({
+    id: '/inventory/adjustments',
+    path: '/inventory/adjustments',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryCountsRoute =
+  DashboardInventoryCountsRouteImport.update({
+    id: '/inventory/counts',
+    path: '/inventory/counts',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryGoodsReceiptsRoute =
+  DashboardInventoryGoodsReceiptsRouteImport.update({
+    id: '/inventory/goods-receipts',
+    path: '/inventory/goods-receipts',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryMovementsRoute =
+  DashboardInventoryMovementsRouteImport.update({
+    id: '/inventory/movements',
+    path: '/inventory/movements',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryPurchaseOrdersRoute =
+  DashboardInventoryPurchaseOrdersRouteImport.update({
+    id: '/inventory/purchase-orders',
+    path: '/inventory/purchase-orders',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryTransfersRoute =
+  DashboardInventoryTransfersRouteImport.update({
+    id: '/inventory/transfers',
+    path: '/inventory/transfers',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardInventoryWarehousesRoute =
+  DashboardInventoryWarehousesRouteImport.update({
+    id: '/inventory/warehouses',
+    path: '/inventory/warehouses',
+    getParentRoute: () => DashboardRoute,
+  } as any);
+const DashboardSalesIndexRoute = DashboardSalesIndexRouteImport.update({
+  id: '/sales/',
+  path: '/sales/',
+  getParentRoute: () => DashboardRoute,
+} as any);
+const DashboardSalesSaleIdRoute = DashboardSalesSaleIdRouteImport.update({
+  id: '/sales/$saleId',
+  path: '/sales/$saleId',
+  getParentRoute: () => DashboardRoute,
+} as any);
 const DashboardUsersIndexRoute = DashboardUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -58,16 +281,86 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteWithChildren;
   '/login': typeof LoginRoute;
   '/register': typeof RegisterRoute;
+  '/dashboard/audit-logs': typeof DashboardAuditLogsRoute;
+  '/dashboard/customers': typeof DashboardCustomersRoute;
+  '/dashboard/health': typeof DashboardHealthRoute;
+  '/dashboard/held-sales': typeof DashboardHeldSalesRoute;
+  '/dashboard/payments': typeof DashboardPaymentsRoute;
+  '/dashboard/permissions': typeof DashboardPermissionsRoute;
+  '/dashboard/pos': typeof DashboardPosRoute;
+  '/dashboard/receipts': typeof DashboardReceiptsRoute;
+  '/dashboard/refunds': typeof DashboardRefundsRoute;
+  '/dashboard/registers': typeof DashboardRegistersRoute;
+  '/dashboard/reports': typeof DashboardReportsRoute;
+  '/dashboard/roles': typeof DashboardRolesRoute;
+  '/dashboard/settings': typeof DashboardSettingsRoute;
+  '/dashboard/shifts': typeof DashboardShiftsRoute;
+  '/dashboard/stores': typeof DashboardStoresRoute;
+  '/dashboard/suppliers': typeof DashboardSuppliersRoute;
   '/dashboard/': typeof DashboardIndexRoute;
+  '/dashboard/catalog/brands': typeof DashboardCatalogBrandsRoute;
+  '/dashboard/catalog/categories': typeof DashboardCatalogCategoriesRoute;
+  '/dashboard/catalog/discounts': typeof DashboardCatalogDiscountsRoute;
+  '/dashboard/catalog/products': typeof DashboardCatalogProductsRoute;
+  '/dashboard/catalog/taxes': typeof DashboardCatalogTaxesRoute;
+  '/dashboard/catalog/units': typeof DashboardCatalogUnitsRoute;
+  '/dashboard/finance/cash-transactions': typeof DashboardFinanceCashTransactionsRoute;
+  '/dashboard/finance/expense-categories': typeof DashboardFinanceExpenseCategoriesRoute;
+  '/dashboard/finance/expenses': typeof DashboardFinanceExpensesRoute;
+  '/dashboard/inventory/adjustments': typeof DashboardInventoryAdjustmentsRoute;
+  '/dashboard/inventory/counts': typeof DashboardInventoryCountsRoute;
+  '/dashboard/inventory/goods-receipts': typeof DashboardInventoryGoodsReceiptsRoute;
+  '/dashboard/inventory/movements': typeof DashboardInventoryMovementsRoute;
+  '/dashboard/inventory/purchase-orders': typeof DashboardInventoryPurchaseOrdersRoute;
+  '/dashboard/inventory/transfers': typeof DashboardInventoryTransfersRoute;
+  '/dashboard/inventory/warehouses': typeof DashboardInventoryWarehousesRoute;
+  '/dashboard/sales/$saleId': typeof DashboardSalesSaleIdRoute;
   '/dashboard/users/$userId': typeof DashboardUsersUserIdRoute;
+  '/dashboard/inventory/': typeof DashboardInventoryIndexRoute;
+  '/dashboard/sales/': typeof DashboardSalesIndexRoute;
   '/dashboard/users/': typeof DashboardUsersIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/login': typeof LoginRoute;
   '/register': typeof RegisterRoute;
+  '/dashboard/audit-logs': typeof DashboardAuditLogsRoute;
+  '/dashboard/customers': typeof DashboardCustomersRoute;
+  '/dashboard/health': typeof DashboardHealthRoute;
+  '/dashboard/held-sales': typeof DashboardHeldSalesRoute;
+  '/dashboard/payments': typeof DashboardPaymentsRoute;
+  '/dashboard/permissions': typeof DashboardPermissionsRoute;
+  '/dashboard/pos': typeof DashboardPosRoute;
+  '/dashboard/receipts': typeof DashboardReceiptsRoute;
+  '/dashboard/refunds': typeof DashboardRefundsRoute;
+  '/dashboard/registers': typeof DashboardRegistersRoute;
+  '/dashboard/reports': typeof DashboardReportsRoute;
+  '/dashboard/roles': typeof DashboardRolesRoute;
+  '/dashboard/settings': typeof DashboardSettingsRoute;
+  '/dashboard/shifts': typeof DashboardShiftsRoute;
+  '/dashboard/stores': typeof DashboardStoresRoute;
+  '/dashboard/suppliers': typeof DashboardSuppliersRoute;
   '/dashboard': typeof DashboardIndexRoute;
+  '/dashboard/catalog/brands': typeof DashboardCatalogBrandsRoute;
+  '/dashboard/catalog/categories': typeof DashboardCatalogCategoriesRoute;
+  '/dashboard/catalog/discounts': typeof DashboardCatalogDiscountsRoute;
+  '/dashboard/catalog/products': typeof DashboardCatalogProductsRoute;
+  '/dashboard/catalog/taxes': typeof DashboardCatalogTaxesRoute;
+  '/dashboard/catalog/units': typeof DashboardCatalogUnitsRoute;
+  '/dashboard/finance/cash-transactions': typeof DashboardFinanceCashTransactionsRoute;
+  '/dashboard/finance/expense-categories': typeof DashboardFinanceExpenseCategoriesRoute;
+  '/dashboard/finance/expenses': typeof DashboardFinanceExpensesRoute;
+  '/dashboard/inventory/adjustments': typeof DashboardInventoryAdjustmentsRoute;
+  '/dashboard/inventory/counts': typeof DashboardInventoryCountsRoute;
+  '/dashboard/inventory/goods-receipts': typeof DashboardInventoryGoodsReceiptsRoute;
+  '/dashboard/inventory/movements': typeof DashboardInventoryMovementsRoute;
+  '/dashboard/inventory/purchase-orders': typeof DashboardInventoryPurchaseOrdersRoute;
+  '/dashboard/inventory/transfers': typeof DashboardInventoryTransfersRoute;
+  '/dashboard/inventory/warehouses': typeof DashboardInventoryWarehousesRoute;
+  '/dashboard/sales/$saleId': typeof DashboardSalesSaleIdRoute;
   '/dashboard/users/$userId': typeof DashboardUsersUserIdRoute;
+  '/dashboard/inventory': typeof DashboardInventoryIndexRoute;
+  '/dashboard/sales': typeof DashboardSalesIndexRoute;
   '/dashboard/users': typeof DashboardUsersIndexRoute;
 }
 export interface FileRoutesById {
@@ -76,8 +369,43 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteWithChildren;
   '/login': typeof LoginRoute;
   '/register': typeof RegisterRoute;
+  '/dashboard/audit-logs': typeof DashboardAuditLogsRoute;
+  '/dashboard/customers': typeof DashboardCustomersRoute;
+  '/dashboard/health': typeof DashboardHealthRoute;
+  '/dashboard/held-sales': typeof DashboardHeldSalesRoute;
+  '/dashboard/payments': typeof DashboardPaymentsRoute;
+  '/dashboard/permissions': typeof DashboardPermissionsRoute;
+  '/dashboard/pos': typeof DashboardPosRoute;
+  '/dashboard/receipts': typeof DashboardReceiptsRoute;
+  '/dashboard/refunds': typeof DashboardRefundsRoute;
+  '/dashboard/registers': typeof DashboardRegistersRoute;
+  '/dashboard/reports': typeof DashboardReportsRoute;
+  '/dashboard/roles': typeof DashboardRolesRoute;
+  '/dashboard/settings': typeof DashboardSettingsRoute;
+  '/dashboard/shifts': typeof DashboardShiftsRoute;
+  '/dashboard/stores': typeof DashboardStoresRoute;
+  '/dashboard/suppliers': typeof DashboardSuppliersRoute;
   '/dashboard/': typeof DashboardIndexRoute;
+  '/dashboard/catalog/brands': typeof DashboardCatalogBrandsRoute;
+  '/dashboard/catalog/categories': typeof DashboardCatalogCategoriesRoute;
+  '/dashboard/catalog/discounts': typeof DashboardCatalogDiscountsRoute;
+  '/dashboard/catalog/products': typeof DashboardCatalogProductsRoute;
+  '/dashboard/catalog/taxes': typeof DashboardCatalogTaxesRoute;
+  '/dashboard/catalog/units': typeof DashboardCatalogUnitsRoute;
+  '/dashboard/finance/cash-transactions': typeof DashboardFinanceCashTransactionsRoute;
+  '/dashboard/finance/expense-categories': typeof DashboardFinanceExpenseCategoriesRoute;
+  '/dashboard/finance/expenses': typeof DashboardFinanceExpensesRoute;
+  '/dashboard/inventory/adjustments': typeof DashboardInventoryAdjustmentsRoute;
+  '/dashboard/inventory/counts': typeof DashboardInventoryCountsRoute;
+  '/dashboard/inventory/goods-receipts': typeof DashboardInventoryGoodsReceiptsRoute;
+  '/dashboard/inventory/movements': typeof DashboardInventoryMovementsRoute;
+  '/dashboard/inventory/purchase-orders': typeof DashboardInventoryPurchaseOrdersRoute;
+  '/dashboard/inventory/transfers': typeof DashboardInventoryTransfersRoute;
+  '/dashboard/inventory/warehouses': typeof DashboardInventoryWarehousesRoute;
+  '/dashboard/sales/$saleId': typeof DashboardSalesSaleIdRoute;
   '/dashboard/users/$userId': typeof DashboardUsersUserIdRoute;
+  '/dashboard/inventory/': typeof DashboardInventoryIndexRoute;
+  '/dashboard/sales/': typeof DashboardSalesIndexRoute;
   '/dashboard/users/': typeof DashboardUsersIndexRoute;
 }
 export interface FileRouteTypes {
@@ -87,16 +415,86 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/register'
+    | '/dashboard/audit-logs'
+    | '/dashboard/customers'
+    | '/dashboard/health'
+    | '/dashboard/held-sales'
+    | '/dashboard/payments'
+    | '/dashboard/permissions'
+    | '/dashboard/pos'
+    | '/dashboard/receipts'
+    | '/dashboard/refunds'
+    | '/dashboard/registers'
+    | '/dashboard/reports'
+    | '/dashboard/roles'
+    | '/dashboard/settings'
+    | '/dashboard/shifts'
+    | '/dashboard/stores'
+    | '/dashboard/suppliers'
     | '/dashboard/'
+    | '/dashboard/catalog/brands'
+    | '/dashboard/catalog/categories'
+    | '/dashboard/catalog/discounts'
+    | '/dashboard/catalog/products'
+    | '/dashboard/catalog/taxes'
+    | '/dashboard/catalog/units'
+    | '/dashboard/finance/cash-transactions'
+    | '/dashboard/finance/expense-categories'
+    | '/dashboard/finance/expenses'
+    | '/dashboard/inventory/adjustments'
+    | '/dashboard/inventory/counts'
+    | '/dashboard/inventory/goods-receipts'
+    | '/dashboard/inventory/movements'
+    | '/dashboard/inventory/purchase-orders'
+    | '/dashboard/inventory/transfers'
+    | '/dashboard/inventory/warehouses'
+    | '/dashboard/sales/$saleId'
     | '/dashboard/users/$userId'
+    | '/dashboard/inventory/'
+    | '/dashboard/sales/'
     | '/dashboard/users/';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
     | '/login'
     | '/register'
+    | '/dashboard/audit-logs'
+    | '/dashboard/customers'
+    | '/dashboard/health'
+    | '/dashboard/held-sales'
+    | '/dashboard/payments'
+    | '/dashboard/permissions'
+    | '/dashboard/pos'
+    | '/dashboard/receipts'
+    | '/dashboard/refunds'
+    | '/dashboard/registers'
+    | '/dashboard/reports'
+    | '/dashboard/roles'
+    | '/dashboard/settings'
+    | '/dashboard/shifts'
+    | '/dashboard/stores'
+    | '/dashboard/suppliers'
     | '/dashboard'
+    | '/dashboard/catalog/brands'
+    | '/dashboard/catalog/categories'
+    | '/dashboard/catalog/discounts'
+    | '/dashboard/catalog/products'
+    | '/dashboard/catalog/taxes'
+    | '/dashboard/catalog/units'
+    | '/dashboard/finance/cash-transactions'
+    | '/dashboard/finance/expense-categories'
+    | '/dashboard/finance/expenses'
+    | '/dashboard/inventory/adjustments'
+    | '/dashboard/inventory/counts'
+    | '/dashboard/inventory/goods-receipts'
+    | '/dashboard/inventory/movements'
+    | '/dashboard/inventory/purchase-orders'
+    | '/dashboard/inventory/transfers'
+    | '/dashboard/inventory/warehouses'
+    | '/dashboard/sales/$saleId'
     | '/dashboard/users/$userId'
+    | '/dashboard/inventory'
+    | '/dashboard/sales'
     | '/dashboard/users';
   id:
     | '__root__'
@@ -104,8 +502,43 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/register'
+    | '/dashboard/audit-logs'
+    | '/dashboard/customers'
+    | '/dashboard/health'
+    | '/dashboard/held-sales'
+    | '/dashboard/payments'
+    | '/dashboard/permissions'
+    | '/dashboard/pos'
+    | '/dashboard/receipts'
+    | '/dashboard/refunds'
+    | '/dashboard/registers'
+    | '/dashboard/reports'
+    | '/dashboard/roles'
+    | '/dashboard/settings'
+    | '/dashboard/shifts'
+    | '/dashboard/stores'
+    | '/dashboard/suppliers'
     | '/dashboard/'
+    | '/dashboard/catalog/brands'
+    | '/dashboard/catalog/categories'
+    | '/dashboard/catalog/discounts'
+    | '/dashboard/catalog/products'
+    | '/dashboard/catalog/taxes'
+    | '/dashboard/catalog/units'
+    | '/dashboard/finance/cash-transactions'
+    | '/dashboard/finance/expense-categories'
+    | '/dashboard/finance/expenses'
+    | '/dashboard/inventory/adjustments'
+    | '/dashboard/inventory/counts'
+    | '/dashboard/inventory/goods-receipts'
+    | '/dashboard/inventory/movements'
+    | '/dashboard/inventory/purchase-orders'
+    | '/dashboard/inventory/transfers'
+    | '/dashboard/inventory/warehouses'
+    | '/dashboard/sales/$saleId'
     | '/dashboard/users/$userId'
+    | '/dashboard/inventory/'
+    | '/dashboard/sales/'
     | '/dashboard/users/';
   fileRoutesById: FileRoutesById;
 }
@@ -153,6 +586,251 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport;
       parentRoute: typeof DashboardRoute;
     };
+    '/dashboard/audit-logs': {
+      id: '/dashboard/audit-logs';
+      path: '/audit-logs';
+      fullPath: '/dashboard/audit-logs';
+      preLoaderRoute: typeof DashboardAuditLogsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/customers': {
+      id: '/dashboard/customers';
+      path: '/customers';
+      fullPath: '/dashboard/customers';
+      preLoaderRoute: typeof DashboardCustomersRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/health': {
+      id: '/dashboard/health';
+      path: '/health';
+      fullPath: '/dashboard/health';
+      preLoaderRoute: typeof DashboardHealthRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/held-sales': {
+      id: '/dashboard/held-sales';
+      path: '/held-sales';
+      fullPath: '/dashboard/held-sales';
+      preLoaderRoute: typeof DashboardHeldSalesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/payments': {
+      id: '/dashboard/payments';
+      path: '/payments';
+      fullPath: '/dashboard/payments';
+      preLoaderRoute: typeof DashboardPaymentsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/permissions': {
+      id: '/dashboard/permissions';
+      path: '/permissions';
+      fullPath: '/dashboard/permissions';
+      preLoaderRoute: typeof DashboardPermissionsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/pos': {
+      id: '/dashboard/pos';
+      path: '/pos';
+      fullPath: '/dashboard/pos';
+      preLoaderRoute: typeof DashboardPosRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/receipts': {
+      id: '/dashboard/receipts';
+      path: '/receipts';
+      fullPath: '/dashboard/receipts';
+      preLoaderRoute: typeof DashboardReceiptsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/refunds': {
+      id: '/dashboard/refunds';
+      path: '/refunds';
+      fullPath: '/dashboard/refunds';
+      preLoaderRoute: typeof DashboardRefundsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/registers': {
+      id: '/dashboard/registers';
+      path: '/registers';
+      fullPath: '/dashboard/registers';
+      preLoaderRoute: typeof DashboardRegistersRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/reports': {
+      id: '/dashboard/reports';
+      path: '/reports';
+      fullPath: '/dashboard/reports';
+      preLoaderRoute: typeof DashboardReportsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/roles': {
+      id: '/dashboard/roles';
+      path: '/roles';
+      fullPath: '/dashboard/roles';
+      preLoaderRoute: typeof DashboardRolesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/settings': {
+      id: '/dashboard/settings';
+      path: '/settings';
+      fullPath: '/dashboard/settings';
+      preLoaderRoute: typeof DashboardSettingsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/shifts': {
+      id: '/dashboard/shifts';
+      path: '/shifts';
+      fullPath: '/dashboard/shifts';
+      preLoaderRoute: typeof DashboardShiftsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/stores': {
+      id: '/dashboard/stores';
+      path: '/stores';
+      fullPath: '/dashboard/stores';
+      preLoaderRoute: typeof DashboardStoresRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/suppliers': {
+      id: '/dashboard/suppliers';
+      path: '/suppliers';
+      fullPath: '/dashboard/suppliers';
+      preLoaderRoute: typeof DashboardSuppliersRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/catalog/brands': {
+      id: '/dashboard/catalog/brands';
+      path: '/catalog/brands';
+      fullPath: '/dashboard/catalog/brands';
+      preLoaderRoute: typeof DashboardCatalogBrandsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/catalog/categories': {
+      id: '/dashboard/catalog/categories';
+      path: '/catalog/categories';
+      fullPath: '/dashboard/catalog/categories';
+      preLoaderRoute: typeof DashboardCatalogCategoriesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/catalog/discounts': {
+      id: '/dashboard/catalog/discounts';
+      path: '/catalog/discounts';
+      fullPath: '/dashboard/catalog/discounts';
+      preLoaderRoute: typeof DashboardCatalogDiscountsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/catalog/products': {
+      id: '/dashboard/catalog/products';
+      path: '/catalog/products';
+      fullPath: '/dashboard/catalog/products';
+      preLoaderRoute: typeof DashboardCatalogProductsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/catalog/taxes': {
+      id: '/dashboard/catalog/taxes';
+      path: '/catalog/taxes';
+      fullPath: '/dashboard/catalog/taxes';
+      preLoaderRoute: typeof DashboardCatalogTaxesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/catalog/units': {
+      id: '/dashboard/catalog/units';
+      path: '/catalog/units';
+      fullPath: '/dashboard/catalog/units';
+      preLoaderRoute: typeof DashboardCatalogUnitsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/finance/cash-transactions': {
+      id: '/dashboard/finance/cash-transactions';
+      path: '/finance/cash-transactions';
+      fullPath: '/dashboard/finance/cash-transactions';
+      preLoaderRoute: typeof DashboardFinanceCashTransactionsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/finance/expense-categories': {
+      id: '/dashboard/finance/expense-categories';
+      path: '/finance/expense-categories';
+      fullPath: '/dashboard/finance/expense-categories';
+      preLoaderRoute: typeof DashboardFinanceExpenseCategoriesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/finance/expenses': {
+      id: '/dashboard/finance/expenses';
+      path: '/finance/expenses';
+      fullPath: '/dashboard/finance/expenses';
+      preLoaderRoute: typeof DashboardFinanceExpensesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/': {
+      id: '/dashboard/inventory/';
+      path: '/inventory';
+      fullPath: '/dashboard/inventory/';
+      preLoaderRoute: typeof DashboardInventoryIndexRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/adjustments': {
+      id: '/dashboard/inventory/adjustments';
+      path: '/inventory/adjustments';
+      fullPath: '/dashboard/inventory/adjustments';
+      preLoaderRoute: typeof DashboardInventoryAdjustmentsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/counts': {
+      id: '/dashboard/inventory/counts';
+      path: '/inventory/counts';
+      fullPath: '/dashboard/inventory/counts';
+      preLoaderRoute: typeof DashboardInventoryCountsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/goods-receipts': {
+      id: '/dashboard/inventory/goods-receipts';
+      path: '/inventory/goods-receipts';
+      fullPath: '/dashboard/inventory/goods-receipts';
+      preLoaderRoute: typeof DashboardInventoryGoodsReceiptsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/movements': {
+      id: '/dashboard/inventory/movements';
+      path: '/inventory/movements';
+      fullPath: '/dashboard/inventory/movements';
+      preLoaderRoute: typeof DashboardInventoryMovementsRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/purchase-orders': {
+      id: '/dashboard/inventory/purchase-orders';
+      path: '/inventory/purchase-orders';
+      fullPath: '/dashboard/inventory/purchase-orders';
+      preLoaderRoute: typeof DashboardInventoryPurchaseOrdersRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/transfers': {
+      id: '/dashboard/inventory/transfers';
+      path: '/inventory/transfers';
+      fullPath: '/dashboard/inventory/transfers';
+      preLoaderRoute: typeof DashboardInventoryTransfersRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/inventory/warehouses': {
+      id: '/dashboard/inventory/warehouses';
+      path: '/inventory/warehouses';
+      fullPath: '/dashboard/inventory/warehouses';
+      preLoaderRoute: typeof DashboardInventoryWarehousesRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/sales/': {
+      id: '/dashboard/sales/';
+      path: '/sales';
+      fullPath: '/dashboard/sales/';
+      preLoaderRoute: typeof DashboardSalesIndexRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
+    '/dashboard/sales/$saleId': {
+      id: '/dashboard/sales/$saleId';
+      path: '/sales/$saleId';
+      fullPath: '/dashboard/sales/$saleId';
+      preLoaderRoute: typeof DashboardSalesSaleIdRouteImport;
+      parentRoute: typeof DashboardRoute;
+    };
     '/dashboard/users/': {
       id: '/dashboard/users/';
       path: '/users';
@@ -171,14 +849,85 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardRouteChildren {
+  DashboardAuditLogsRoute: typeof DashboardAuditLogsRoute;
+  DashboardCustomersRoute: typeof DashboardCustomersRoute;
+  DashboardHealthRoute: typeof DashboardHealthRoute;
+  DashboardHeldSalesRoute: typeof DashboardHeldSalesRoute;
+  DashboardPaymentsRoute: typeof DashboardPaymentsRoute;
+  DashboardPermissionsRoute: typeof DashboardPermissionsRoute;
+  DashboardPosRoute: typeof DashboardPosRoute;
+  DashboardReceiptsRoute: typeof DashboardReceiptsRoute;
+  DashboardRefundsRoute: typeof DashboardRefundsRoute;
+  DashboardRegistersRoute: typeof DashboardRegistersRoute;
+  DashboardReportsRoute: typeof DashboardReportsRoute;
+  DashboardRolesRoute: typeof DashboardRolesRoute;
+  DashboardSettingsRoute: typeof DashboardSettingsRoute;
+  DashboardShiftsRoute: typeof DashboardShiftsRoute;
+  DashboardStoresRoute: typeof DashboardStoresRoute;
+  DashboardSuppliersRoute: typeof DashboardSuppliersRoute;
   DashboardIndexRoute: typeof DashboardIndexRoute;
+  DashboardCatalogBrandsRoute: typeof DashboardCatalogBrandsRoute;
+  DashboardCatalogCategoriesRoute: typeof DashboardCatalogCategoriesRoute;
+  DashboardCatalogDiscountsRoute: typeof DashboardCatalogDiscountsRoute;
+  DashboardCatalogProductsRoute: typeof DashboardCatalogProductsRoute;
+  DashboardCatalogTaxesRoute: typeof DashboardCatalogTaxesRoute;
+  DashboardCatalogUnitsRoute: typeof DashboardCatalogUnitsRoute;
+  DashboardFinanceCashTransactionsRoute: typeof DashboardFinanceCashTransactionsRoute;
+  DashboardFinanceExpenseCategoriesRoute: typeof DashboardFinanceExpenseCategoriesRoute;
+  DashboardFinanceExpensesRoute: typeof DashboardFinanceExpensesRoute;
+  DashboardInventoryAdjustmentsRoute: typeof DashboardInventoryAdjustmentsRoute;
+  DashboardInventoryCountsRoute: typeof DashboardInventoryCountsRoute;
+  DashboardInventoryGoodsReceiptsRoute: typeof DashboardInventoryGoodsReceiptsRoute;
+  DashboardInventoryMovementsRoute: typeof DashboardInventoryMovementsRoute;
+  DashboardInventoryPurchaseOrdersRoute: typeof DashboardInventoryPurchaseOrdersRoute;
+  DashboardInventoryTransfersRoute: typeof DashboardInventoryTransfersRoute;
+  DashboardInventoryWarehousesRoute: typeof DashboardInventoryWarehousesRoute;
+  DashboardSalesSaleIdRoute: typeof DashboardSalesSaleIdRoute;
   DashboardUsersUserIdRoute: typeof DashboardUsersUserIdRoute;
+  DashboardInventoryIndexRoute: typeof DashboardInventoryIndexRoute;
+  DashboardSalesIndexRoute: typeof DashboardSalesIndexRoute;
   DashboardUsersIndexRoute: typeof DashboardUsersIndexRoute;
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardAuditLogsRoute: DashboardAuditLogsRoute,
+  DashboardCustomersRoute: DashboardCustomersRoute,
+  DashboardHealthRoute: DashboardHealthRoute,
+  DashboardHeldSalesRoute: DashboardHeldSalesRoute,
+  DashboardPaymentsRoute: DashboardPaymentsRoute,
+  DashboardPermissionsRoute: DashboardPermissionsRoute,
+  DashboardPosRoute: DashboardPosRoute,
+  DashboardReceiptsRoute: DashboardReceiptsRoute,
+  DashboardRefundsRoute: DashboardRefundsRoute,
+  DashboardRegistersRoute: DashboardRegistersRoute,
+  DashboardReportsRoute: DashboardReportsRoute,
+  DashboardRolesRoute: DashboardRolesRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardShiftsRoute: DashboardShiftsRoute,
+  DashboardStoresRoute: DashboardStoresRoute,
+  DashboardSuppliersRoute: DashboardSuppliersRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardCatalogBrandsRoute: DashboardCatalogBrandsRoute,
+  DashboardCatalogCategoriesRoute: DashboardCatalogCategoriesRoute,
+  DashboardCatalogDiscountsRoute: DashboardCatalogDiscountsRoute,
+  DashboardCatalogProductsRoute: DashboardCatalogProductsRoute,
+  DashboardCatalogTaxesRoute: DashboardCatalogTaxesRoute,
+  DashboardCatalogUnitsRoute: DashboardCatalogUnitsRoute,
+  DashboardFinanceCashTransactionsRoute: DashboardFinanceCashTransactionsRoute,
+  DashboardFinanceExpenseCategoriesRoute:
+    DashboardFinanceExpenseCategoriesRoute,
+  DashboardFinanceExpensesRoute: DashboardFinanceExpensesRoute,
+  DashboardInventoryAdjustmentsRoute: DashboardInventoryAdjustmentsRoute,
+  DashboardInventoryCountsRoute: DashboardInventoryCountsRoute,
+  DashboardInventoryGoodsReceiptsRoute: DashboardInventoryGoodsReceiptsRoute,
+  DashboardInventoryMovementsRoute: DashboardInventoryMovementsRoute,
+  DashboardInventoryPurchaseOrdersRoute: DashboardInventoryPurchaseOrdersRoute,
+  DashboardInventoryTransfersRoute: DashboardInventoryTransfersRoute,
+  DashboardInventoryWarehousesRoute: DashboardInventoryWarehousesRoute,
+  DashboardSalesSaleIdRoute: DashboardSalesSaleIdRoute,
   DashboardUsersUserIdRoute: DashboardUsersUserIdRoute,
+  DashboardInventoryIndexRoute: DashboardInventoryIndexRoute,
+  DashboardSalesIndexRoute: DashboardSalesIndexRoute,
   DashboardUsersIndexRoute: DashboardUsersIndexRoute,
 };
 

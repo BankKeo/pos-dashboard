@@ -34,12 +34,40 @@ export default defineConfig({
           Origin: 'http://localhost:3000',
         },
       },
+      '/health': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        headers: {
+          Origin: 'http://localhost:3000',
+        },
+      },
+      '/ready': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        headers: {
+          Origin: 'http://localhost:3000',
+        },
+      },
     },
   },
   preview: {
     port: 4173,
     proxy: {
       '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        headers: {
+          Origin: 'http://localhost:3000',
+        },
+      },
+      '/health': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        headers: {
+          Origin: 'http://localhost:3000',
+        },
+      },
+      '/ready': {
         target: 'http://localhost:3000',
         changeOrigin: true,
         headers: {

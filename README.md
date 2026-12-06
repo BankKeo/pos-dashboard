@@ -1,13 +1,17 @@
-# Coffee POS — Admin Dashboard
+# Coffee POS — Admin & Cashier Dashboard
 
-A production-ready admin dashboard for the Coffee POS platform, built with React 19,
-TypeScript, Vite, Tailwind CSS and TanStack Router/Query.
+A production-ready frontend for the Coffee POS platform, built with React 19, TypeScript,
+Vite, Tailwind CSS and TanStack Router/Query. It covers the complete backend surface:
+authentication, users, roles, permissions, stores, settings, catalog, inventory,
+purchasing, cashier POS, sales, refunds, registers, shifts, finance, customers, reports,
+audit logs and health.
 
-The app includes authentication, a protected dashboard, a complete users CRUD workflow,
-responsive layouts, light/dark themes and a bundled in-browser example API so it runs
-immediately without a backend.
+See [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) for the full feature checklist,
+routes, integrated endpoints, backend gaps and verification results.
 
 ## Quick start
+
+Start the Coffee POS API first (see the backend README), then:
 
 ```bash
 # 1. Install dependencies
@@ -20,22 +24,26 @@ cp .env.example .env
 npm run dev
 ```
 
-Open <http://localhost:5173>. The default configuration (`VITE_API_MODE=mock`) uses the
-bundled example API and persists data in `localStorage`.
+Open <http://localhost:5173>.
 
-### Demo credentials
+`.env.example` uses live mode through the Vite proxy (`/api`, `/health`, `/ready` →
+`http://localhost:3000`), so no browser CORS configuration is needed locally.
 
-```
+### Administrator credentials
+
+Use the credentials configured by the backend seed (`api/.env`). The default example is:
+
+```text
 Email:    admin@coffee-pos.local
 Password: LocalAdmin-2026!
 ```
 
-The login screen also has a **Use demo credentials** button.
+### Mock mode
 
-> Mock mode is for local development and demos only. Seeded accounts, passwords and data
-> are stored in the browser, so never ship mock mode as a production backend substitute.
+`VITE_API_MODE=mock` is a limited in-browser demo for auth, users and the dashboard only.
+The complete POS requires `VITE_API_MODE=live`.
 
-To reset example data, run this in the browser console and reload:
+To reset mock data, run this in the browser console and reload:
 
 ```js
 localStorage.removeItem('coffee-pos.mock-db.v1');
@@ -70,22 +78,27 @@ localStorage.removeItem('coffee-pos.mock-db.v1');
 | `npm run format`          | Format the project with Prettier                     |
 | `npm run format:check`    | Check formatting without writing                     |
 | `npm run routes:generate` | Regenerate `src/app/router/routeTree.gen.ts`         |
+| `npm run api:types`       | Regenerate OpenAPI types from the running API        |
 
 ## Environment
 
 Copy `.env.example` to `.env`. All variables are validated with Zod at startup
 (`src/app/config/env.ts`).
 
-| Variable            | Default                        | Description                                                          |
-| ------------------- | ------------------------------ | -------------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | API base path; absolute URL or root-relative path for the Vite proxy |
-| `VITE_API_MODE`     | `mock`                         | `mock` uses the bundled example API; `live` calls the real API       |
-| `VITE_APP_NAME`     | `Coffee POS`                   | Name shown in the app and document title                             |
+| Variable            | Default      | Description                                                          |
+| ------------------- | ------------ | -------------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | `/api/v1`    | API base path; absolute URL or root-relative path for the Vite proxy |
+| `VITE_API_MODE`     | `live`       | `live` calls the real API; `mock` is a limited demo                  |
+| `VITE_APP_NAME`     | `Coffee POS` | Name shown in the app and document title                             |
 
 > Only non-secret values belong in `VITE_*` variables. They are embedded in the client
 > bundle. Never put JWT secrets, database credentials or private keys in the frontend.
 
 ## Example API (mock mode)
+
+Mock mode implements a focused subset (auth, users, roles, stores, dashboard, health
+helpers). It is useful for the original demo but **does not implement the full POS**.
+Use `VITE_API_MODE=live` for catalog, inventory, POS, sales and reporting.
 
 The bundled API lives in `src/mocks` and is loaded via a dynamic import, so its fixtures
 are not part of the live-API production bundle. It simulates latency, supports request
@@ -179,19 +192,27 @@ src/
 │   └── router/                    # Router instance, context, generated tree
 ├── components/
 │   ├── layouts/                   # App, auth and dashboard layouts
-│   ├── shared/                    # Page header, loading, error, empty, dialogs…
+│   ├── shared/                    # Page header, loading, errors, dialogs,
+│   │                              # generic resource table/form, line-item editor
 │   └── ui/                        # shadcn/ui-style primitives
 ├── features/
-│   ├── auth/                      # API, forms, sessions, schemas, types
-│   ├── dashboard/                 # Summary API, hooks and overview widgets
-│   └── users/                     # CRUD API, hooks, schemas, types and UI
-├── hooks/                         # use-debounced-value, use-mobile
-├── lib/                           # Axios, query client/keys, errors, utils
-├── mocks/                         # In-browser example API (dynamic import)
+│   ├── auth/                      # Login, session, refresh, change password
+│   ├── dashboard/                 # Overview and activity
+│   ├── users/                     # Users, roles, permissions, stores
+│   ├── catalog/ modules           # products, categories, brands, units, taxes, discounts
+│   ├── inventory/ modules         # stock, warehouses, adjustments, counts,
+│   │                              # movements, transfers, POs, goods receipts
+│   ├── pos/ sales/                # Cashier POS, sales, held sales, payments,
+│   │                              # receipts, refunds, registers, shifts
+│   ├── finance/ modules           # expenses, expense categories, cash transactions
+│   └── customers/ reports/        # customers, reports, audit logs, health, settings
+├── hooks/                         # debounce, mobile, resource options
+├── lib/                           # Axios, query client/keys, resource API, schemas, utils
+├── mocks/                         # Limited in-browser demo API (dynamic import)
 ├── routes/                        # TanStack Router file-based routes
 ├── services/api/endpoints.ts      # Single source of endpoint paths
 ├── styles/globals.css             # Tailwind v4 + design tokens
-├── types/                         # Shared API/common types
+├── types/                         # Shared API, common and generated OpenAPI types
 └── main.tsx
 ```
 
@@ -199,6 +220,11 @@ src/
 
 - **Feature-based boundaries.** Each feature owns its API module, hooks, schemas, types
   and components. Routes stay thin.
+- **Shared resource engine.** Simple management modules use a config-driven
+  `ResourcePage` (table, filters, pagination, create/edit/detail/delete/status actions)
+  to keep behavior consistent without duplicating CRUD code.
+- **Generated contracts.** OpenAPI types are generated from the running API with
+  `npm run api:types`, keeping request/response shapes aligned with the backend.
 - **Server state vs UI state.** TanStack Query owns remote data; React state owns local UI
   state. Auth is an external store (`useSyncExternalStore`) because route guards need a
   synchronous token check.
@@ -220,18 +246,28 @@ src/
 
 ## Features
 
-- Login, registration (demo), logout and protected routes
-- Session restoration, automatic token refresh and change-password flow
+- Full authentication: login, logout, token refresh, route protection, change password
+- Role- and permission-aware navigation and actions
+- Current-store selector with persisted selection
 - Dashboard with statistics, recent activity, role distribution and newest members
-- Users list with debounced search, status/role/store filters, sorting and pagination
-- Create, edit and delete users with confirmation
-- Activate/deactivate accounts and reset user passwords
-- Assign roles and stores, including a validated default store
-- User detail page with overview, roles, permissions and store assignments
-- Responsive desktop sidebar and mobile sheet navigation
-- Light/dark/system theme
-- Loading skeletons, error states with retry, and empty states throughout
+- Users, roles, permissions, stores and settings management
+- Full catalog: products, categories, brands, units, taxes and discounts
+- Inventory: stock overview, low stock, warehouses, adjustments, counts, movements,
+  transfers, purchase orders and goods receipts
+- Suppliers, customers and purchasing workflows
+- Dedicated touch-friendly cashier POS with barcode input, cart, customer, discounts,
+  hold/resume, split payments, change calculation, receipts and shift controls
+- Sales list/detail, void, receipts, payments and refunds
+- Registers and shifts with expected/counted cash and difference
+- Expenses, expense categories and cash transactions
+- All 12 backend reports with store/date filters
+- Audit-log viewer and health-status page
+- Responsive desktop/tablet layout, dark/light/system theme
+- Loading skeletons, error states with retry, empty states and confirmation dialogs
 - Accessible labels, semantic tables, keyboard-friendly dialogs and menus
+
+See [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) for the complete module checklist,
+routes, endpoints, backend gaps and verification details.
 
 ## Quality checks
 

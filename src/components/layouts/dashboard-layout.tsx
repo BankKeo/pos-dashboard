@@ -2,13 +2,45 @@ import { useEffect, useState } from 'react';
 
 import { Link, Outlet, useMatchRoute, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
+  ArrowLeftRight,
+  Banknote,
+  BarChart3,
+  Boxes,
+  Building2,
   ChevronDown,
+  ClipboardCheck,
+  ClipboardList,
+  Clock,
+  Contact,
+  CreditCard,
+  FolderTree,
+  HeartPulse,
+  History,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
+  Monitor,
+  Package,
+  PackageCheck,
+  Pause,
+  Percent,
+  Printer,
+  ReceiptText,
+  Ruler,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  SlidersHorizontal,
+  Store,
+  Tag,
+  TicketPercent,
+  Truck,
+  Undo2,
   UserRound,
   Users,
+  Wallet,
+  Warehouse,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -37,33 +69,305 @@ import {
 } from '@/components/ui/sheet';
 import { ChangePasswordDialog } from '@/features/auth/components/change-password-dialog';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { StoreSelector } from '@/features/stores/components/store-selector';
 import { cn } from '@/lib/utils';
 
+type NavTo =
+  | '/dashboard'
+  | '/dashboard/pos'
+  | '/dashboard/sales'
+  | '/dashboard/held-sales'
+  | '/dashboard/payments'
+  | '/dashboard/receipts'
+  | '/dashboard/refunds'
+  | '/dashboard/registers'
+  | '/dashboard/shifts'
+  | '/dashboard/users'
+  | '/dashboard/roles'
+  | '/dashboard/permissions'
+  | '/dashboard/stores'
+  | '/dashboard/settings'
+  | '/dashboard/catalog/products'
+  | '/dashboard/catalog/categories'
+  | '/dashboard/catalog/brands'
+  | '/dashboard/catalog/units'
+  | '/dashboard/catalog/taxes'
+  | '/dashboard/catalog/discounts'
+  | '/dashboard/inventory'
+  | '/dashboard/inventory/warehouses'
+  | '/dashboard/inventory/adjustments'
+  | '/dashboard/inventory/counts'
+  | '/dashboard/inventory/movements'
+  | '/dashboard/inventory/transfers'
+  | '/dashboard/inventory/purchase-orders'
+  | '/dashboard/inventory/goods-receipts'
+  | '/dashboard/suppliers'
+  | '/dashboard/finance/expenses'
+  | '/dashboard/finance/expense-categories'
+  | '/dashboard/finance/cash-transactions'
+  | '/dashboard/customers'
+  | '/dashboard/reports'
+  | '/dashboard/audit-logs'
+  | '/dashboard/health';
+
 interface NavItem {
-  to: '/dashboard' | '/dashboard/users';
+  to: NavTo;
   label: string;
   icon: LucideIcon;
-  exact: boolean;
+  exact?: boolean;
   requiredPermission?: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
+interface NavSection {
+  label: string;
+  items: NavItem[];
+}
+
+const NAV_SECTIONS: NavSection[] = [
   {
-    to: '/dashboard/users',
-    label: 'Users',
-    icon: Users,
-    exact: false,
-    requiredPermission: 'users.view',
+    label: 'Workspace',
+    items: [
+      { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
+      {
+        to: '/dashboard/pos',
+        label: 'Point of Sale',
+        icon: ShoppingCart,
+        requiredPermission: 'sales.create',
+      },
+      {
+        to: '/dashboard/sales',
+        label: 'Sales',
+        icon: ReceiptText,
+        requiredPermission: 'sales.view',
+      },
+      {
+        to: '/dashboard/held-sales',
+        label: 'Held sales',
+        icon: Pause,
+        requiredPermission: 'sales.view',
+      },
+      {
+        to: '/dashboard/payments',
+        label: 'Payments',
+        icon: CreditCard,
+        requiredPermission: 'payments.view',
+      },
+      {
+        to: '/dashboard/receipts',
+        label: 'Receipts',
+        icon: Printer,
+        requiredPermission: 'receipts.view',
+      },
+      {
+        to: '/dashboard/refunds',
+        label: 'Refunds',
+        icon: Undo2,
+        requiredPermission: 'refunds.view',
+      },
+      {
+        to: '/dashboard/registers',
+        label: 'Registers',
+        icon: Monitor,
+        requiredPermission: 'registers.view',
+      },
+      { to: '/dashboard/shifts', label: 'Shifts', icon: Clock, requiredPermission: 'shifts.view' },
+    ],
+  },
+  {
+    label: 'Core',
+    items: [
+      { to: '/dashboard/users', label: 'Users', icon: Users, requiredPermission: 'users.view' },
+      {
+        to: '/dashboard/roles',
+        label: 'Roles',
+        icon: ShieldCheck,
+        requiredPermission: 'roles.view',
+      },
+      {
+        to: '/dashboard/permissions',
+        label: 'Permissions',
+        icon: KeyRound,
+        requiredPermission: 'permissions.view',
+      },
+      { to: '/dashboard/stores', label: 'Stores', icon: Store, requiredPermission: 'stores.view' },
+      {
+        to: '/dashboard/settings',
+        label: 'Settings',
+        icon: Settings,
+        requiredPermission: 'settings.view',
+      },
+    ],
+  },
+  {
+    label: 'Catalog',
+    items: [
+      {
+        to: '/dashboard/catalog/products',
+        label: 'Products',
+        icon: Package,
+        requiredPermission: 'products.view',
+      },
+      {
+        to: '/dashboard/catalog/categories',
+        label: 'Categories',
+        icon: FolderTree,
+        requiredPermission: 'categories.view',
+      },
+      {
+        to: '/dashboard/catalog/brands',
+        label: 'Brands',
+        icon: Tag,
+        requiredPermission: 'brands.view',
+      },
+      {
+        to: '/dashboard/catalog/units',
+        label: 'Units',
+        icon: Ruler,
+        requiredPermission: 'units.view',
+      },
+      {
+        to: '/dashboard/catalog/taxes',
+        label: 'Taxes',
+        icon: Percent,
+        requiredPermission: 'taxes.view',
+      },
+      {
+        to: '/dashboard/catalog/discounts',
+        label: 'Discounts',
+        icon: TicketPercent,
+        requiredPermission: 'discounts.view',
+      },
+    ],
+  },
+  {
+    label: 'Inventory',
+    items: [
+      {
+        to: '/dashboard/inventory',
+        label: 'Inventory',
+        icon: Boxes,
+        requiredPermission: 'inventory.view',
+      },
+      {
+        to: '/dashboard/inventory/warehouses',
+        label: 'Warehouses',
+        icon: Warehouse,
+        requiredPermission: 'warehouses.view',
+      },
+      {
+        to: '/dashboard/inventory/adjustments',
+        label: 'Stock adjustments',
+        icon: SlidersHorizontal,
+        requiredPermission: 'inventory.view',
+      },
+      {
+        to: '/dashboard/inventory/counts',
+        label: 'Stock counts',
+        icon: ClipboardCheck,
+        requiredPermission: 'stock_counts.view',
+      },
+      {
+        to: '/dashboard/inventory/movements',
+        label: 'Stock movements',
+        icon: ArrowLeftRight,
+        requiredPermission: 'stock_movements.view',
+      },
+      {
+        to: '/dashboard/inventory/transfers',
+        label: 'Stock transfers',
+        icon: Truck,
+        requiredPermission: 'stock_transfers.view',
+      },
+      {
+        to: '/dashboard/inventory/purchase-orders',
+        label: 'Purchase orders',
+        icon: ClipboardList,
+        requiredPermission: 'purchase_orders.view',
+      },
+      {
+        to: '/dashboard/inventory/goods-receipts',
+        label: 'Goods receipts',
+        icon: PackageCheck,
+        requiredPermission: 'goods_receipts.view',
+      },
+    ],
+  },
+  {
+    label: 'Purchasing',
+    items: [
+      {
+        to: '/dashboard/suppliers',
+        label: 'Suppliers',
+        icon: Building2,
+        requiredPermission: 'suppliers.view',
+      },
+    ],
+  },
+  {
+    label: 'Finance',
+    items: [
+      {
+        to: '/dashboard/finance/expenses',
+        label: 'Expenses',
+        icon: Wallet,
+        requiredPermission: 'expenses.view',
+      },
+      {
+        to: '/dashboard/finance/expense-categories',
+        label: 'Expense categories',
+        icon: FolderTree,
+        requiredPermission: 'expenses.view',
+      },
+      {
+        to: '/dashboard/finance/cash-transactions',
+        label: 'Cash transactions',
+        icon: Banknote,
+        requiredPermission: 'cash_transactions.view',
+      },
+    ],
+  },
+  {
+    label: 'Customers',
+    items: [
+      {
+        to: '/dashboard/customers',
+        label: 'Customers',
+        icon: Contact,
+        requiredPermission: 'customers.view',
+      },
+    ],
+  },
+  {
+    label: 'Insights',
+    items: [
+      {
+        to: '/dashboard/reports',
+        label: 'Reports',
+        icon: BarChart3,
+        requiredPermission: 'reports.view',
+      },
+      {
+        to: '/dashboard/audit-logs',
+        label: 'Audit logs',
+        icon: History,
+        requiredPermission: 'audit.view',
+      },
+      { to: '/dashboard/health', label: 'Health', icon: HeartPulse },
+    ],
   },
 ];
+
+const NAV_ITEMS = NAV_SECTIONS.flatMap((section) => section.items);
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
   const matchRoute = useMatchRoute();
-  const navItems = NAV_ITEMS.filter(
-    (item) => !item.requiredPermission || user?.permissions.includes(item.requiredPermission),
-  );
+  const visibleSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter(
+      (item) => !item.requiredPermission || user?.permissions.includes(item.requiredPermission),
+    ),
+  })).filter((section) => section.items.length > 0);
 
   return (
     <div className="bg-sidebar text-sidebar-foreground flex h-full flex-col">
@@ -71,29 +375,33 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <Logo />
       </div>
 
-      <nav className="flex-1 space-y-1 p-3" aria-label="Main navigation">
-        <p className="text-muted-foreground px-3 pt-2 pb-2 text-xs font-medium tracking-wider uppercase">
-          Workspace
-        </p>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = Boolean(matchRoute({ to: item.to, fuzzy: !item.exact }));
+      <nav className="flex-1 space-y-4 overflow-y-auto p-3" aria-label="Main navigation">
+        {visibleSections.map((section) => (
+          <div key={section.label} className="space-y-1">
+            <p className="text-muted-foreground px-3 pt-2 pb-2 text-xs font-medium tracking-wider uppercase">
+              {section.label}
+            </p>
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = Boolean(matchRoute({ to: item.to, fuzzy: !item.exact }));
 
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={onNavigate}
-              className={cn(
-                'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
-              )}
-            >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
-              {item.label}
-            </Link>
-          );
-        })}
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={onNavigate}
+                  className={cn(
+                    'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                    isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="border-sidebar-border space-y-3 border-t p-3">
@@ -116,7 +424,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <Badge variant={isMockApi ? 'warning' : 'secondary'} className="font-normal">
             {isMockApi ? 'Demo data' : 'Live API'}
           </Badge>
-          <span className="text-muted-foreground text-[10px]">v0.1.0</span>
+          <span className="text-muted-foreground text-[10px]">v0.2.0</span>
         </div>
       </div>
     </div>
@@ -124,11 +432,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function pageTitle(pathname: string): string {
-  if (pathname.startsWith('/dashboard/users')) {
-    return 'Users';
-  }
+  const matchingItem = NAV_ITEMS.filter(
+    (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
+  ).sort((left, right) => right.to.length - left.to.length)[0];
 
-  return 'Overview';
+  return matchingItem?.label ?? 'Dashboard';
 }
 
 export function DashboardLayout() {
@@ -182,6 +490,7 @@ export function DashboardLayout() {
             </div>
 
             <div className="ml-auto flex items-center gap-1.5">
+              <StoreSelector />
               <ThemeToggle />
 
               {user ? (
