@@ -16,7 +16,7 @@ This document tracks the full frontend integration against the Coffee POS API in
 | Held sale hold/resume                                    | Verified in browser |
 | Purchase order → approval → goods receipt → stock        | Verified in browser |
 | Stock adjustment, stock count, stock transfer            | Verified in browser |
-| Expenses, cash transactions, registers, shift open/close | Verified in browser |
+| Expenses, cash transactions, registers                   | Verified in browser |
 | Reports (all 12 report tabs)                             | Verified in browser |
 | Roles + permission assignment                            | Verified in browser |
 | Store, customer, permission, discount CRUD               | Verified in browser |
@@ -81,14 +81,13 @@ stores and settings were preserved.
 - [x] Receipts history and print
 - [x] Refunds (create draft from sale, complete/cancel, details)
 - [x] Registers (CRUD, activate/deactivate)
-- [x] Shifts (open, close, current shift, expected cash, counted cash, difference)
 - [x] Cash in/out transactions
 
 ### Finance
 
 - [x] Expenses (CRUD, store/category/method/date filters)
 - [x] Expense categories (CRUD)
-- [x] Cash transactions (list, create via open shift, details)
+- [x] Cash transactions (list, create for a store/register, details)
 
 ### Other
 
@@ -111,7 +110,6 @@ stores and settings were preserved.
 /dashboard/receipts                Receipt history
 /dashboard/refunds                 Refunds
 /dashboard/registers               Registers
-/dashboard/shifts                  Shifts and cash reconciliation
 /dashboard/users                   Users
 /dashboard/users/$userId           User detail
 /dashboard/roles                   Roles + permission assignment
@@ -301,12 +299,6 @@ GET/POST             /registers
 GET/PATCH/DELETE     /registers/:id
 POST                 /registers/:id/activate
 POST                 /registers/:id/deactivate
-
-POST                 /shifts/open
-GET                  /shifts
-GET                  /shifts/current
-GET                  /shifts/:id
-POST                 /shifts/:id/close
 
 GET/POST             /cash-transactions
 GET                  /cash-transactions/:id

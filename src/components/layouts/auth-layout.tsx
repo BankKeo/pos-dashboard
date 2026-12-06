@@ -26,7 +26,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               Coffee POS
             </p>
             <h2 className="text-4xl font-semibold tracking-tight text-balance">
-              Run every shift with clarity and control.
+              Run every sale with clarity and control.
             </h2>
             <p className="text-primary-foreground/80 text-base text-pretty">
               Manage staff access, roles and store assignments from one calm, focused admin

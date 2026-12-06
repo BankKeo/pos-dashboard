@@ -35,7 +35,6 @@ const ALL_PERMISSIONS = [
   'sales.complete',
   'payments.view',
   'payments.process',
-  'shifts.view',
   'registers.view',
   'settings.view',
   'settings.manage',
@@ -67,7 +66,6 @@ const MANAGER_PERMISSIONS = [
   'sales.view',
   'sales.view_all',
   'payments.view',
-  'shifts.view',
   'registers.view',
   'expenses.view',
 ];
@@ -82,7 +80,6 @@ const CASHIER_PERMISSIONS = [
   'units.view',
   'taxes.view',
   'registers.view',
-  'shifts.view',
   'sales.view',
   'sales.create',
   'sales.complete',

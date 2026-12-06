@@ -54,7 +54,7 @@ import { ReceiptDialog } from '@/features/receipts/components/receipt-dialog';
 import type { SaleDetail } from '@/features/sales/types';
 import { useSelectedStore } from '@/features/stores/selected-store-context';
 import { useCustomerOptions, useRegisterOptions } from '@/hooks/use-resource-options';
-import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error';
+import { getApiErrorMessage } from '@/lib/api-error';
 import { api } from '@/lib/axios';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { cn, formatAmount } from '@/lib/utils';
@@ -74,7 +74,6 @@ type Product = Required<Schema<'Product'>> & {
 };
 type Category = Required<Schema<'Category'>>;
 type Discount = Required<Schema<'Discount'>>;
-type Shift = Required<Schema<'Shift'>>;
 type HeldSale = Required<Schema<'HeldSale'>> & {
   items: Array<{ productId: string; quantity: string }>;
   customerId?: string | null;
@@ -125,7 +124,6 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
   const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
   const [receiptSaleId, setReceiptSaleId] = useState<string | null>(null);
   const [registerId, setRegisterId] = useState('');
-  const [openingCash, setOpeningCash] = useState('0');
   const [cartOpen, setCartOpen] = useState(false);
   const [resumedHeldSaleId, setResumedHeldSaleId] = useState<string | undefined>(undefined);
   const debouncedSearch = useDebouncedValue(search, 250);
@@ -174,19 +172,8 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
     enabled: canSell,
   });
 
-  const shiftQuery = useQuery({
-    queryKey: ['shifts', 'current'],
-    queryFn: async ({ signal }) => {
-      const { data } = await api.get<{ data: Shift }>('/shifts/current', { signal });
-      return data.data;
-    },
-    retry: false,
-    enabled: canSell,
-  });
+  const selectedRegisterId = registerId || registers.options[0]?.value || '';
 
-  const currentShift = shiftQuery.data;
-  const selectedRegisterId = registerId || currentShift?.registerId || '';
-  const shiftMissing = getApiErrorStatus(shiftQuery.error) === 404;
   const discountQuery = useQuery({
     queryKey: ['pos', 'discount', discountCode],
     queryFn: async ({ signal }) => {
@@ -248,26 +235,6 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
     // Load only when the held sale changes; product lookup is a one-time hydration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heldSaleQuery.data]);
-
-  const openShift = useMutation({
-    mutationFn: async () => {
-      if (!selectedRegisterId) throw new Error('Select a register');
-      await api.post('/shifts/open', {
-        registerId: selectedRegisterId,
-        openingCash: openingCash || '0',
-      });
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['shifts'] });
-      await shiftQuery.refetch();
-      toast.success('Shift opened');
-    },
-    onError: (error) => {
-      toast.error('Could not open shift', {
-        description: getApiErrorMessage(error, error instanceof Error ? error.message : undefined),
-      });
-    },
-  });
 
   const codeDiscount = discountQuery.data;
   const manualDiscountValue = discountMode === 'amount' ? Number(manualDiscount || 0) : 0;
@@ -414,8 +381,8 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
       return;
     }
 
-    if (!currentShift) {
-      toast.error('Open a shift before checkout');
+    if (!selectedRegisterId) {
+      toast.error('Select a register before checkout');
       return;
     }
 
@@ -443,7 +410,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
 
   const createSale = useMutation({
     mutationFn: async () => {
-      if (!currentShift) throw new Error('An open shift is required');
+      if (!selectedRegisterId) throw new Error('Select a register before checkout');
       if (payments.some((payment) => Number(payment.amount || 0) <= 0)) {
         throw new Error('Every payment line needs an amount');
       }
@@ -465,7 +432,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
 
       const payload = {
         storeId: selectedStoreId,
-        registerId: currentShift.registerId,
+        registerId: selectedRegisterId,
         customerId: customerId === 'walkin' ? null : customerId,
         items: cart.map((item) => ({
           productId: item.product.id,
@@ -495,7 +462,6 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
         queryClient.invalidateQueries({ queryKey: ['sales'] }),
         queryClient.invalidateQueries({ queryKey: ['inventory'] }),
         queryClient.invalidateQueries({ queryKey: ['held-sales'] }),
-        queryClient.invalidateQueries({ queryKey: ['shifts'] }),
       ]);
       setPaymentOpen(false);
       setCartOpen(false);
@@ -512,12 +478,12 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
 
   const holdSale = useMutation({
     mutationFn: async () => {
-      if (!currentShift) throw new Error('An open shift is required');
+      if (!selectedRegisterId) throw new Error('Select a register before holding a sale');
       if (cart.length === 0) throw new Error('Cart is empty');
 
       await api.post('/held-sales', {
         storeId: selectedStoreId,
-        registerId: currentShift.registerId,
+        registerId: selectedRegisterId,
         customerId: customerId === 'walkin' ? null : customerId,
         note: note || undefined,
         items: cart.map((item) => ({
@@ -775,7 +741,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
             size="lg"
             className="h-12 text-base"
             onClick={handleCharge}
-            disabled={cart.length === 0 || !currentShift}
+            disabled={cart.length === 0 || !selectedRegisterId}
           >
             Charge {formatAmount(totals.total)}
           </Button>
@@ -783,7 +749,9 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
             <Button
               variant="outline"
               onClick={() => holdSale.mutate()}
-              disabled={cart.length === 0 || !currentShift || !canHold || holdSale.isPending}
+              disabled={
+                cart.length === 0 || !selectedRegisterId || !canHold || holdSale.isPending
+              }
             >
               <Pause />
               Hold sale
@@ -807,72 +775,25 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {currentShift ? (
-            <>
-              <Badge variant="success">Shift open</Badge>
-              <span className="text-muted-foreground text-xs">
-                {currentShift.register?.name ?? 'Register'} · opened{' '}
-                {formatAmount(currentShift.openingCash)}
-              </span>
-            </>
+          {selectedRegisterId ? (
+            <Badge variant="success">Register ready</Badge>
           ) : (
-            <Badge variant="warning">No open shift</Badge>
+            <Badge variant="warning">No register selected</Badge>
           )}
+          <Select value={selectedRegisterId} onValueChange={setRegisterId}>
+            <SelectTrigger className="w-48" aria-label="Register">
+              <SelectValue placeholder="Select register" />
+            </SelectTrigger>
+            <SelectContent>
+              {registers.options.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
-
-      {!currentShift && shiftMissing ? (
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Open a shift</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="space-y-2 sm:w-64">
-              <Label>Register</Label>
-              <Select value={selectedRegisterId} onValueChange={setRegisterId}>
-                <SelectTrigger aria-label="Register">
-                  <SelectValue placeholder="Select register" />
-                </SelectTrigger>
-                <SelectContent>
-                  {registers.options.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2 sm:w-40">
-              <Label htmlFor="opening-cash">Opening cash</Label>
-              <Input
-                id="opening-cash"
-                type="number"
-                step="0.01"
-                min="0"
-                value={openingCash}
-                onChange={(event) => setOpeningCash(event.target.value)}
-              />
-            </div>
-            <Button
-              onClick={() => openShift.mutate()}
-              disabled={
-                openShift.isPending || !selectedRegisterId || registers.options.length === 0
-              }
-            >
-              {openShift.isPending ? <Loader2 className="animate-spin" /> : null}
-              Open shift
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-
-      {shiftQuery.isError && !shiftMissing ? (
-        <ErrorState
-          title="Could not load shift"
-          message={getApiErrorMessage(shiftQuery.error)}
-          onRetry={() => void shiftQuery.refetch()}
-        />
-      ) : null}
 
       <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
         <div className="min-w-0 space-y-4">
@@ -983,7 +904,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
               <ShoppingCart />
               View cart
             </Button>
-            <Button className="h-11" onClick={handleCharge} disabled={!currentShift}>
+            <Button className="h-11" onClick={handleCharge} disabled={!selectedRegisterId}>
               Charge
             </Button>
           </div>

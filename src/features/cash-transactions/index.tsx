@@ -39,20 +39,17 @@ import {
 } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { useSelectedStore } from '@/features/stores/selected-store-context';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useRegisterOptions } from '@/hooks/use-resource-options';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { createResourceApi } from '@/lib/resource-api';
 import { formatAmount, formatDateTime } from '@/lib/utils';
 import type { Schema } from '@/types/api-schema';
 
 type CashTransaction = Required<Schema<'CashTransaction'>> & {
-  shift?: {
-    id: string;
-    shiftNumber: string;
-    storeId: string;
-    status: string;
-    register?: { id: string; name: string; code: string };
-  } | null;
+  store?: { id: string; name: string; code: string } | null;
+  register?: { id: string; name: string; code: string } | null;
   createdByUser?: { id: string; name: string; username: string } | null;
 };
 
@@ -60,6 +57,7 @@ const api = createResourceApi<CashTransaction>('/cash-transactions');
 
 export function CashTransactionsPage() {
   const { user } = useAuth();
+  const { selectedStoreId } = useSelectedStore();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [search, setSearch] = useState('');
@@ -73,14 +71,25 @@ export function CashTransactionsPage() {
     amount: '',
     reason: '',
     note: '',
+    registerId: '',
   });
   const debouncedSearch = useDebouncedValue(search, 350);
   const queryClient = useQueryClient();
   const canView = user?.permissions.includes('cash_transactions.view') ?? false;
   const canCreate = user?.permissions.includes('cash_transactions.create') ?? false;
+  const registers = useRegisterOptions(selectedStoreId, canCreate);
 
   const query = useQuery({
-    queryKey: ['cash-transactions', page, limit, debouncedSearch, type, from, to],
+    queryKey: [
+      'cash-transactions',
+      page,
+      limit,
+      debouncedSearch,
+      type,
+      from,
+      to,
+      selectedStoreId,
+    ],
     queryFn: ({ signal }) =>
       api.list(
         {
@@ -89,6 +98,7 @@ export function CashTransactionsPage() {
           sortOrder: 'desc',
           search: debouncedSearch.trim() || undefined,
           type: type || undefined,
+          storeId: selectedStoreId || undefined,
           createdFrom: from || undefined,
           createdTo: to || undefined,
         },
@@ -99,11 +109,14 @@ export function CashTransactionsPage() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
+      if (!selectedStoreId) throw new Error('Select a store first');
       if (!form.amount || !form.reason.trim()) {
         throw new Error('Amount and reason are required');
       }
 
       await api.create({
+        storeId: selectedStoreId,
+        registerId: form.registerId || undefined,
         type: form.type,
         amount: form.amount,
         reason: form.reason,
@@ -114,7 +127,7 @@ export function CashTransactionsPage() {
       await queryClient.invalidateQueries({ queryKey: ['cash-transactions'] });
       toast.success('Cash transaction recorded');
       setCreateOpen(false);
-      setForm({ type: 'CASH_IN', amount: '', reason: '', note: '' });
+      setForm({ type: 'CASH_IN', amount: '', reason: '', note: '', registerId: '' });
     },
     onError: (error) => {
       toast.error('Could not record cash transaction', {
@@ -133,7 +146,7 @@ export function CashTransactionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Cash transactions"
-        description="Record cash in and cash out movements against the open shift."
+        description="Record cash in and cash out movements for the selected store."
         actions={
           canCreate ? (
             <Button onClick={() => setCreateOpen(true)}>
@@ -212,7 +225,7 @@ export function CashTransactionsPage() {
             <EmptyState
               icon={Banknote}
               title="No cash transactions"
-              description="Cash in/out movements are recorded against an open shift."
+              description="Record cash in and cash out movements for this store."
               action={
                 canCreate ? (
                   <Button onClick={() => setCreateOpen(true)}>
@@ -233,7 +246,7 @@ export function CashTransactionsPage() {
                   <TableHead>Type</TableHead>
                   <TableHead className="text-right">Amount</TableHead>
                   <TableHead>Reason</TableHead>
-                  <TableHead>Shift</TableHead>
+                  <TableHead>Register</TableHead>
                   <TableHead className="w-12">
                     <span className="sr-only">Details</span>
                   </TableHead>
@@ -254,7 +267,7 @@ export function CashTransactionsPage() {
                     <TableCell className="text-right">{formatAmount(transaction.amount)}</TableCell>
                     <TableCell className="max-w-[240px] truncate">{transaction.reason}</TableCell>
                     <TableCell className="font-mono text-xs">
-                      {transaction.shift?.shiftNumber ?? '—'}
+                      {transaction.register?.code ?? '—'}
                     </TableCell>
                     <TableCell>
                       <Button
@@ -290,7 +303,7 @@ export function CashTransactionsPage() {
           <DialogHeader>
             <DialogTitle>New cash transaction</DialogTitle>
             <DialogDescription>
-              Uses your current open shift. Open a shift first if none is active.
+              Recorded against the store selected in the header. Choose a register if it applies.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -306,6 +319,30 @@ export function CashTransactionsPage() {
                 <SelectContent>
                   <SelectItem value="CASH_IN">Cash in</SelectItem>
                   <SelectItem value="CASH_OUT">Cash out</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Register (optional)</Label>
+              <Select
+                value={form.registerId || 'none'}
+                onValueChange={(value) =>
+                  setForm((current) => ({
+                    ...current,
+                    registerId: value === 'none' ? '' : value,
+                  }))
+                }
+              >
+                <SelectTrigger aria-label="Register">
+                  <SelectValue placeholder="No register" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No register</SelectItem>
+                  {registers.options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -381,9 +418,13 @@ export function CashTransactionsPage() {
                 <p className="text-muted-foreground text-xs">Note</p>
                 <p>{detail.note || '—'}</p>
               </div>
-              <div className="col-span-2">
-                <p className="text-muted-foreground text-xs">Shift</p>
-                <p className="font-mono text-xs">{detail.shift?.shiftNumber ?? '—'}</p>
+              <div>
+                <p className="text-muted-foreground text-xs">Store</p>
+                <p>{detail.store?.name ?? '—'}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground text-xs">Register</p>
+                <p className="font-mono text-xs">{detail.register?.code ?? '—'}</p>
               </div>
             </div>
           ) : null}

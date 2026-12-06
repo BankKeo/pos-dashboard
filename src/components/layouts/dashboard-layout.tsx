@@ -10,7 +10,6 @@ import {
   ChevronDown,
   ClipboardCheck,
   ClipboardList,
-  Clock,
   Contact,
   CreditCard,
   FolderTree,
@@ -81,7 +80,6 @@ type NavTo =
   | '/dashboard/receipts'
   | '/dashboard/refunds'
   | '/dashboard/registers'
-  | '/dashboard/shifts'
   | '/dashboard/users'
   | '/dashboard/roles'
   | '/dashboard/permissions'
@@ -170,7 +168,6 @@ const NAV_SECTIONS: NavSection[] = [
         icon: Monitor,
         requiredPermission: 'registers.view',
       },
-      { to: '/dashboard/shifts', label: 'Shifts', icon: Clock, requiredPermission: 'shifts.view' },
     ],
   },
   {

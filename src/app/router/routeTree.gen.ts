@@ -27,7 +27,6 @@ import { Route as DashboardRegistersRouteImport } from './../../routes/dashboard
 import { Route as DashboardReportsRouteImport } from './../../routes/dashboard/reports';
 import { Route as DashboardRolesRouteImport } from './../../routes/dashboard/roles';
 import { Route as DashboardSettingsRouteImport } from './../../routes/dashboard/settings';
-import { Route as DashboardShiftsRouteImport } from './../../routes/dashboard/shifts';
 import { Route as DashboardStoresRouteImport } from './../../routes/dashboard/stores';
 import { Route as DashboardSuppliersRouteImport } from './../../routes/dashboard/suppliers';
 import { Route as DashboardCatalogBrandsRouteImport } from './../../routes/dashboard/catalog/brands';
@@ -140,11 +139,6 @@ const DashboardRolesRoute = DashboardRolesRouteImport.update({
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => DashboardRoute,
-} as any);
-const DashboardShiftsRoute = DashboardShiftsRouteImport.update({
-  id: '/shifts',
-  path: '/shifts',
   getParentRoute: () => DashboardRoute,
 } as any);
 const DashboardStoresRoute = DashboardStoresRouteImport.update({
@@ -294,7 +288,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/reports': typeof DashboardReportsRoute;
   '/dashboard/roles': typeof DashboardRolesRoute;
   '/dashboard/settings': typeof DashboardSettingsRoute;
-  '/dashboard/shifts': typeof DashboardShiftsRoute;
   '/dashboard/stores': typeof DashboardStoresRoute;
   '/dashboard/suppliers': typeof DashboardSuppliersRoute;
   '/dashboard/': typeof DashboardIndexRoute;
@@ -337,7 +330,6 @@ export interface FileRoutesByTo {
   '/dashboard/reports': typeof DashboardReportsRoute;
   '/dashboard/roles': typeof DashboardRolesRoute;
   '/dashboard/settings': typeof DashboardSettingsRoute;
-  '/dashboard/shifts': typeof DashboardShiftsRoute;
   '/dashboard/stores': typeof DashboardStoresRoute;
   '/dashboard/suppliers': typeof DashboardSuppliersRoute;
   '/dashboard': typeof DashboardIndexRoute;
@@ -382,7 +374,6 @@ export interface FileRoutesById {
   '/dashboard/reports': typeof DashboardReportsRoute;
   '/dashboard/roles': typeof DashboardRolesRoute;
   '/dashboard/settings': typeof DashboardSettingsRoute;
-  '/dashboard/shifts': typeof DashboardShiftsRoute;
   '/dashboard/stores': typeof DashboardStoresRoute;
   '/dashboard/suppliers': typeof DashboardSuppliersRoute;
   '/dashboard/': typeof DashboardIndexRoute;
@@ -428,7 +419,6 @@ export interface FileRouteTypes {
     | '/dashboard/reports'
     | '/dashboard/roles'
     | '/dashboard/settings'
-    | '/dashboard/shifts'
     | '/dashboard/stores'
     | '/dashboard/suppliers'
     | '/dashboard/'
@@ -471,7 +461,6 @@ export interface FileRouteTypes {
     | '/dashboard/reports'
     | '/dashboard/roles'
     | '/dashboard/settings'
-    | '/dashboard/shifts'
     | '/dashboard/stores'
     | '/dashboard/suppliers'
     | '/dashboard'
@@ -515,7 +504,6 @@ export interface FileRouteTypes {
     | '/dashboard/reports'
     | '/dashboard/roles'
     | '/dashboard/settings'
-    | '/dashboard/shifts'
     | '/dashboard/stores'
     | '/dashboard/suppliers'
     | '/dashboard/'
@@ -675,13 +663,6 @@ declare module '@tanstack/react-router' {
       path: '/settings';
       fullPath: '/dashboard/settings';
       preLoaderRoute: typeof DashboardSettingsRouteImport;
-      parentRoute: typeof DashboardRoute;
-    };
-    '/dashboard/shifts': {
-      id: '/dashboard/shifts';
-      path: '/shifts';
-      fullPath: '/dashboard/shifts';
-      preLoaderRoute: typeof DashboardShiftsRouteImport;
       parentRoute: typeof DashboardRoute;
     };
     '/dashboard/stores': {
@@ -862,7 +843,6 @@ interface DashboardRouteChildren {
   DashboardReportsRoute: typeof DashboardReportsRoute;
   DashboardRolesRoute: typeof DashboardRolesRoute;
   DashboardSettingsRoute: typeof DashboardSettingsRoute;
-  DashboardShiftsRoute: typeof DashboardShiftsRoute;
   DashboardStoresRoute: typeof DashboardStoresRoute;
   DashboardSuppliersRoute: typeof DashboardSuppliersRoute;
   DashboardIndexRoute: typeof DashboardIndexRoute;
@@ -903,7 +883,6 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardReportsRoute: DashboardReportsRoute,
   DashboardRolesRoute: DashboardRolesRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardShiftsRoute: DashboardShiftsRoute,
   DashboardStoresRoute: DashboardStoresRoute,
   DashboardSuppliersRoute: DashboardSuppliersRoute,
   DashboardIndexRoute: DashboardIndexRoute,

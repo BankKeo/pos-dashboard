@@ -279,8 +279,8 @@ export function RolesPage() {
       form: {
         schema,
         fields: [
-          { name: 'name', label: 'Name', kind: 'text', placeholder: 'Shift Supervisor' },
-          { name: 'code', label: 'Code', kind: 'text', placeholder: 'SHIFT_SUPERVISOR' },
+          { name: 'name', label: 'Name', kind: 'text', placeholder: 'Floor Supervisor' },
+          { name: 'code', label: 'Code', kind: 'text', placeholder: 'FLOOR_SUPERVISOR' },
           { name: 'description', label: 'Description', kind: 'textarea', span: 2 },
         ],
         defaultValues: (role) => ({

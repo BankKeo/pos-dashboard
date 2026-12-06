@@ -3,7 +3,7 @@
 A production-ready frontend for the Coffee POS platform, built with React 19, TypeScript,
 Vite, Tailwind CSS and TanStack Router/Query. It covers the complete backend surface:
 authentication, users, roles, permissions, stores, settings, catalog, inventory,
-purchasing, cashier POS, sales, refunds, registers, shifts, finance, customers, reports,
+purchasing, cashier POS, sales, refunds, registers, finance, customers, reports,
 audit logs and health.
 
 See [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) for the full feature checklist,
@@ -203,7 +203,7 @@ src/
 │   ├── inventory/ modules         # stock, warehouses, adjustments, counts,
 │   │                              # movements, transfers, POs, goods receipts
 │   ├── pos/ sales/                # Cashier POS, sales, held sales, payments,
-│   │                              # receipts, refunds, registers, shifts
+│   │                              # receipts, refunds, registers
 │   ├── finance/ modules           # expenses, expense categories, cash transactions
 │   └── customers/ reports/        # customers, reports, audit logs, health, settings
 ├── hooks/                         # debounce, mobile, resource options
@@ -255,10 +255,10 @@ src/
 - Inventory: stock overview, low stock, warehouses, adjustments, counts, movements,
   transfers, purchase orders and goods receipts
 - Suppliers, customers and purchasing workflows
-- Dedicated touch-friendly cashier POS with barcode input, cart, customer, discounts,
-  hold/resume, split payments, change calculation, receipts and shift controls
+- Dedicated touch-friendly cashier POS with barcode input, register selection, cart, customer,
+  discounts, hold/resume, split payments, change calculation and receipts
 - Sales list/detail, void, receipts, payments and refunds
-- Registers and shifts with expected/counted cash and difference
+- Registers management
 - Expenses, expense categories and cash transactions
 - All 12 backend reports with store/date filters
 - Audit-log viewer and health-status page

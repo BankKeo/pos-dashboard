@@ -73,7 +73,6 @@ const MODULES = [
   'stock_counts',
   'stock_transfers',
   'registers',
-  'shifts',
   'sales',
   'held_sales',
   'payments',
@@ -271,7 +270,7 @@ export function AuditLogsPage() {
                       <StatusBadge status={log.action.toUpperCase()} />
                     </TableCell>
                     <TableCell className="font-mono text-xs">{log.module}</TableCell>
-                    <TableCell className="max-w-[220px] truncate font-mono text-xs">
+                    <TableCell className="max-w-55 truncate font-mono text-xs">
                       {log.entityType ?? '—'}
                       {log.entityId ? ` · ${log.entityId}` : ''}
                     </TableCell>

@@ -56,14 +56,14 @@ function metricValue(key: string, value: unknown): string {
   }
 
   if (typeof value === 'number') {
-    if (/count|transaction|shift/i.test(key)) {
+    if (/count|transaction/i.test(key)) {
       return formatNumber(value);
     }
     return formatAmount(value);
   }
 
   if (typeof value === 'string') {
-    if (/count|transaction|shiftcount/i.test(key)) {
+    if (/count|transaction/i.test(key)) {
       return formatNumber(Number(value));
     }
     if (/quantity/i.test(key)) {
