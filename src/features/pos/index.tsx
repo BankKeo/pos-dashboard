@@ -42,6 +42,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { ReceiptDialog } from '@/features/receipts/components/receipt-dialog';
 import type { SaleDetail } from '@/features/sales/types';
@@ -50,7 +57,7 @@ import { useCustomerOptions, useRegisterOptions } from '@/hooks/use-resource-opt
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error';
 import { api } from '@/lib/axios';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { formatAmount } from '@/lib/utils';
+import { cn, formatAmount } from '@/lib/utils';
 import type { ApiResponse, PaginatedResponse } from '@/types/api';
 import type { Schema } from '@/types/api-schema';
 
@@ -119,6 +126,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
   const [receiptSaleId, setReceiptSaleId] = useState<string | null>(null);
   const [registerId, setRegisterId] = useState('');
   const [openingCash, setOpeningCash] = useState('0');
+  const [cartOpen, setCartOpen] = useState(false);
   const [resumedHeldSaleId, setResumedHeldSaleId] = useState<string | undefined>(undefined);
   const debouncedSearch = useDebouncedValue(search, 250);
   const permissions = user?.permissions ?? [];
@@ -342,6 +350,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
     };
   }, [cart, estimatedDiscount]);
 
+  const cartQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
   const paymentTotal = payments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
   const cashPaid = payments
     .filter((payment) => payment.method === 'CASH')
@@ -398,6 +407,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
     setCustomerId('walkin');
     setResumedHeldSaleId(undefined);
     setCheckoutKey(crypto.randomUUID());
+    setCartOpen(false);
   };
 
   const openPayment = () => {
@@ -425,7 +435,12 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
       },
     ]);
     setCheckoutKey(crypto.randomUUID());
+    setCartOpen(false);
     setPaymentOpen(true);
+  };
+
+  const handleCharge = () => {
+    openPayment();
   };
 
   const createSale = useMutation({
@@ -485,6 +500,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
         queryClient.invalidateQueries({ queryKey: ['shifts'] }),
       ]);
       setPaymentOpen(false);
+      setCartOpen(false);
       setReceiptSaleId(sale.id);
       clearCart();
       toast.success('Sale completed', { description: sale.saleNumber });
@@ -531,8 +547,260 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
   const categories = categoriesQuery.data ?? [];
   const products = productsQuery.data ?? [];
 
+  const renderCart = (variant: 'desktop' | 'sheet') => (
+    <Card
+      className={cn(
+        'h-fit',
+        variant === 'desktop' ? 'xl:sticky xl:top-20' : 'border-0 py-0 shadow-none',
+      )}
+    >
+      <CardHeader
+        className={cn(
+          'flex flex-row items-center justify-between space-y-0',
+          variant === 'sheet' && 'pr-12',
+        )}
+      >
+        <CardTitle className="flex items-center gap-2">
+          <ShoppingCart className="size-4" />
+          Cart
+          <Badge variant="secondary">{cart.length}</Badge>
+        </CardTitle>
+        {cart.length > 0 ? (
+          <Button variant="ghost" size="sm" onClick={clearCart}>
+            <Trash2 />
+            Clear
+          </Button>
+        ) : null}
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {cart.length === 0 ? (
+          <p className="text-muted-foreground py-8 text-center text-sm">
+            Scan or tap a product to start a sale.
+          </p>
+        ) : (
+          <div
+            className={cn(
+              'space-y-2 overflow-y-auto',
+              variant === 'sheet' ? 'max-h-[40svh]' : 'max-h-[38vh]',
+            )}
+          >
+            {cart.map((item) => (
+              <div key={item.product.id} className="rounded-lg border p-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{item.product.name}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {formatAmount(item.product.sellingPrice)} each
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Remove ${item.product.name}`}
+                    onClick={() =>
+                      setCart((current) =>
+                        current.filter((entry) => entry.product.id !== item.product.id),
+                      )
+                    }
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label="Decrease quantity"
+                      onClick={() =>
+                        setCart((current) =>
+                          current
+                            .map((entry) =>
+                              entry.product.id === item.product.id
+                                ? { ...entry, quantity: entry.quantity - 1 }
+                                : entry,
+                            )
+                            .filter((entry) => entry.quantity > 0),
+                        )
+                      }
+                    >
+                      <Minus />
+                    </Button>
+                    <Input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={item.quantity}
+                      onChange={(event) =>
+                        setCart((current) =>
+                          current
+                            .map((entry) =>
+                              entry.product.id === item.product.id
+                                ? {
+                                    ...entry,
+                                    quantity: Math.max(0, Number(event.target.value)),
+                                  }
+                                : entry,
+                            )
+                            .filter((entry) => entry.quantity > 0),
+                        )
+                      }
+                      className="h-8 w-14 text-center"
+                      aria-label={`Quantity for ${item.product.name}`}
+                    />
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label="Increase quantity"
+                      onClick={() =>
+                        setCart((current) =>
+                          current.map((entry) =>
+                            entry.product.id === item.product.id
+                              ? { ...entry, quantity: entry.quantity + 1 }
+                              : entry,
+                          ),
+                        )
+                      }
+                    >
+                      <Plus />
+                    </Button>
+                  </div>
+                  <p className="text-sm font-medium">
+                    {formatAmount(Number(item.product.sellingPrice) * item.quantity)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Customer</Label>
+            <Select value={customerId} onValueChange={setCustomerId}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="walkin">Walk-in customer</SelectItem>
+                {customers.options.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Discount</Label>
+            <Select
+              value={discountMode}
+              onValueChange={(value) => setDiscountMode(value as 'none' | 'code' | 'amount')}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No discount</SelectItem>
+                <SelectItem value="code">Discount code</SelectItem>
+                {canManualDiscount ? <SelectItem value="amount">Manual amount</SelectItem> : null}
+              </SelectContent>
+            </Select>
+          </div>
+          {discountMode === 'code' ? (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Input
+                value={discountCode}
+                onChange={(event) => setDiscountCode(event.target.value.toUpperCase())}
+                placeholder="Enter discount code"
+                aria-label="Discount code"
+              />
+              {discountCode && discountQuery.isSuccess && !codeDiscount ? (
+                <p className="text-destructive text-xs">Code not found or inactive.</p>
+              ) : null}
+              {codeDiscount ? (
+                <p className="text-muted-foreground text-xs">
+                  {codeDiscount.name}:{' '}
+                  {codeDiscount.type === 'PERCENTAGE'
+                    ? `${codeDiscount.value}% off`
+                    : `${formatAmount(codeDiscount.value)} off`}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {discountMode === 'amount' && canManualDiscount ? (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                value={manualDiscount}
+                onChange={(event) => setManualDiscount(event.target.value)}
+                placeholder="Discount amount"
+                aria-label="Manual discount amount"
+              />
+            </div>
+          ) : null}
+        </div>
+
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Subtotal</span>
+            <span>{formatAmount(totals.subtotal)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Discount</span>
+            <span>-{formatAmount(totals.discount)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Tax (estimated)</span>
+            <span>{formatAmount(totals.tax)}</span>
+          </div>
+          <Separator />
+          <div className="flex justify-between text-base font-semibold">
+            <span>Total</span>
+            <span>{formatAmount(totals.total)}</span>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Input
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="Order note (optional)"
+            aria-label="Order note"
+          />
+        </div>
+
+        <div className="grid gap-2">
+          <Button
+            size="lg"
+            className="h-12 text-base"
+            onClick={handleCharge}
+            disabled={cart.length === 0 || !currentShift}
+          >
+            Charge {formatAmount(totals.total)}
+          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              onClick={() => holdSale.mutate()}
+              disabled={cart.length === 0 || !currentShift || !canHold || holdSale.isPending}
+            >
+              <Pause />
+              Hold sale
+            </Button>
+            <Button variant="outline" onClick={clearCart} disabled={cart.length === 0}>
+              Clear cart
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+
   return (
-    <div className="space-y-4">
+    <div className={cn('space-y-4', cart.length > 0 && 'pb-24 xl:pb-0')}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Point of Sale</h1>
@@ -608,10 +876,10 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
         />
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
-        <div className="space-y-4">
-          <Card className="gap-0 py-0">
-            <div className="flex flex-col gap-3 p-3">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="min-w-0 space-y-4">
+          <Card className="min-w-0 gap-0 overflow-hidden py-0">
+            <div className="flex min-w-0 flex-col gap-3 p-3">
               <div className="relative">
                 <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <Input
@@ -630,10 +898,11 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
                   autoFocus
                 />
               </div>
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex max-w-full min-w-0 gap-2 overflow-x-auto pb-1">
                 <Button
                   variant={categoryId ? 'outline' : 'default'}
                   size="sm"
+                  className="shrink-0"
                   onClick={() => setCategoryId('')}
                 >
                   All
@@ -670,7 +939,7 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
               description="Try another search or category."
             />
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
               {products.map((product) => (
                 <button
                   key={product.id}
@@ -700,243 +969,41 @@ export function PosPage({ heldSaleId }: { heldSaleId?: string }) {
           )}
         </div>
 
-        <Card className="h-fit xl:sticky xl:top-20">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="flex items-center gap-2">
-              <ShoppingCart className="size-4" />
-              Cart
-              <Badge variant="secondary">{cart.length}</Badge>
-            </CardTitle>
-            {cart.length > 0 ? (
-              <Button variant="ghost" size="sm" onClick={clearCart}>
-                <Trash2 />
-                Clear
-              </Button>
-            ) : null}
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {cart.length === 0 ? (
-              <p className="text-muted-foreground py-8 text-center text-sm">
-                Scan or tap a product to start a sale.
-              </p>
-            ) : (
-              <div className="max-h-[38vh] space-y-2 overflow-y-auto">
-                {cart.map((item) => (
-                  <div key={item.product.id} className="rounded-lg border p-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{item.product.name}</p>
-                        <p className="text-muted-foreground text-xs">
-                          {formatAmount(item.product.sellingPrice)} each
-                        </p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Remove ${item.product.name}`}
-                        onClick={() =>
-                          setCart((current) =>
-                            current.filter((entry) => entry.product.id !== item.product.id),
-                          )
-                        }
-                      >
-                        <Trash2 />
-                      </Button>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          aria-label="Decrease quantity"
-                          onClick={() =>
-                            setCart((current) =>
-                              current
-                                .map((entry) =>
-                                  entry.product.id === item.product.id
-                                    ? { ...entry, quantity: entry.quantity - 1 }
-                                    : entry,
-                                )
-                                .filter((entry) => entry.quantity > 0),
-                            )
-                          }
-                        >
-                          <Minus />
-                        </Button>
-                        <Input
-                          type="number"
-                          min="0"
-                          step="1"
-                          value={item.quantity}
-                          onChange={(event) =>
-                            setCart((current) =>
-                              current
-                                .map((entry) =>
-                                  entry.product.id === item.product.id
-                                    ? {
-                                        ...entry,
-                                        quantity: Math.max(0, Number(event.target.value)),
-                                      }
-                                    : entry,
-                                )
-                                .filter((entry) => entry.quantity > 0),
-                            )
-                          }
-                          className="h-8 w-14 text-center"
-                          aria-label={`Quantity for ${item.product.name}`}
-                        />
-                        <Button
-                          variant="outline"
-                          size="icon-sm"
-                          aria-label="Increase quantity"
-                          onClick={() =>
-                            setCart((current) =>
-                              current.map((entry) =>
-                                entry.product.id === item.product.id
-                                  ? { ...entry, quantity: entry.quantity + 1 }
-                                  : entry,
-                              ),
-                            )
-                          }
-                        >
-                          <Plus />
-                        </Button>
-                      </div>
-                      <p className="text-sm font-medium">
-                        {formatAmount(Number(item.product.sellingPrice) * item.quantity)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>Customer</Label>
-                <Select value={customerId} onValueChange={setCustomerId}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="walkin">Walk-in customer</SelectItem>
-                    {customers.options.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Discount</Label>
-                <Select
-                  value={discountMode}
-                  onValueChange={(value) => setDiscountMode(value as 'none' | 'code' | 'amount')}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No discount</SelectItem>
-                    <SelectItem value="code">Discount code</SelectItem>
-                    {canManualDiscount ? (
-                      <SelectItem value="amount">Manual amount</SelectItem>
-                    ) : null}
-                  </SelectContent>
-                </Select>
-              </div>
-              {discountMode === 'code' ? (
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Input
-                    value={discountCode}
-                    onChange={(event) => setDiscountCode(event.target.value.toUpperCase())}
-                    placeholder="Enter discount code"
-                    aria-label="Discount code"
-                  />
-                  {discountCode && discountQuery.isSuccess && !codeDiscount ? (
-                    <p className="text-destructive text-xs">Code not found or inactive.</p>
-                  ) : null}
-                  {codeDiscount ? (
-                    <p className="text-muted-foreground text-xs">
-                      {codeDiscount.name}:{' '}
-                      {codeDiscount.type === 'PERCENTAGE'
-                        ? `${codeDiscount.value}% off`
-                        : `${formatAmount(codeDiscount.value)} off`}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-              {discountMode === 'amount' && canManualDiscount ? (
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={manualDiscount}
-                    onChange={(event) => setManualDiscount(event.target.value)}
-                    placeholder="Discount amount"
-                    aria-label="Manual discount amount"
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span>{formatAmount(totals.subtotal)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Discount</span>
-                <span>-{formatAmount(totals.discount)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Tax (estimated)</span>
-                <span>{formatAmount(totals.tax)}</span>
-              </div>
-              <Separator />
-              <div className="flex justify-between text-base font-semibold">
-                <span>Total</span>
-                <span>{formatAmount(totals.total)}</span>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Input
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                placeholder="Order note (optional)"
-                aria-label="Order note"
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <Button
-                size="lg"
-                className="h-12 text-base"
-                onClick={openPayment}
-                disabled={cart.length === 0 || !currentShift}
-              >
-                Charge {formatAmount(totals.total)}
-              </Button>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => holdSale.mutate()}
-                  disabled={cart.length === 0 || !currentShift || !canHold || holdSale.isPending}
-                >
-                  <Pause />
-                  Hold sale
-                </Button>
-                <Button variant="outline" onClick={clearCart} disabled={cart.length === 0}>
-                  Clear cart
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <div className="hidden xl:block">{renderCart('desktop')}</div>
       </div>
+
+      {cart.length > 0 ? (
+        <div className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur-sm xl:hidden">
+          <div className="mx-auto flex w-full max-w-7xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-muted-foreground text-xs">
+                {cartQuantity} {cartQuantity === 1 ? 'item' : 'items'}
+              </p>
+              <p className="truncate text-base font-semibold">{formatAmount(totals.total)}</p>
+            </div>
+            <Button variant="outline" className="h-11" onClick={() => setCartOpen(true)}>
+              <ShoppingCart />
+              View cart
+            </Button>
+            <Button className="h-11" onClick={handleCharge} disabled={!currentShift}>
+              Charge
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[90svh] gap-0 overflow-y-auto p-0 pb-[env(safe-area-inset-bottom)]"
+        >
+          <SheetHeader className="sr-only">
+            <SheetTitle>Shopping cart</SheetTitle>
+            <SheetDescription>Review the cart and take payment.</SheetDescription>
+          </SheetHeader>
+          {renderCart('sheet')}
+        </SheetContent>
+      </Sheet>
 
       <Dialog open={paymentOpen} onOpenChange={setPaymentOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
