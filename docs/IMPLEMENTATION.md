@@ -78,7 +78,6 @@ stores and settings were preserved.
 - [x] Sales list/detail and void sale
 - [x] Held sales list/resume/cancel
 - [x] Payments list/details
-- [x] Receipts history and print
 - [x] Refunds (create draft from sale, complete/cancel, details)
 - [x] Registers (CRUD, activate/deactivate)
 - [x] Cash in/out transactions
@@ -107,7 +106,6 @@ stores and settings were preserved.
 /dashboard/sales/$saleId           Sale detail, void, refund, receipt
 /dashboard/held-sales              Held sales
 /dashboard/payments                Payments
-/dashboard/receipts                Receipt history
 /dashboard/refunds                 Refunds
 /dashboard/registers               Registers
 /dashboard/users                   Users

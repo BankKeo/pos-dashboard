@@ -24,7 +24,6 @@ import {
   PackageCheck,
   Pause,
   Percent,
-  Printer,
   ReceiptText,
   Ruler,
   Settings,
@@ -77,7 +76,6 @@ type NavTo =
   | '/dashboard/sales'
   | '/dashboard/held-sales'
   | '/dashboard/payments'
-  | '/dashboard/receipts'
   | '/dashboard/refunds'
   | '/dashboard/registers'
   | '/dashboard/users'
@@ -149,12 +147,6 @@ const NAV_SECTIONS: NavSection[] = [
         label: 'Payments',
         icon: CreditCard,
         requiredPermission: 'payments.view',
-      },
-      {
-        to: '/dashboard/receipts',
-        label: 'Receipts',
-        icon: Printer,
-        requiredPermission: 'receipts.view',
       },
       {
         to: '/dashboard/refunds',

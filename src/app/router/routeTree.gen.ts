@@ -21,7 +21,6 @@ import { Route as DashboardHeldSalesRouteImport } from './../../routes/dashboard
 import { Route as DashboardPaymentsRouteImport } from './../../routes/dashboard/payments';
 import { Route as DashboardPermissionsRouteImport } from './../../routes/dashboard/permissions';
 import { Route as DashboardPosRouteImport } from './../../routes/dashboard/pos';
-import { Route as DashboardReceiptsRouteImport } from './../../routes/dashboard/receipts';
 import { Route as DashboardRefundsRouteImport } from './../../routes/dashboard/refunds';
 import { Route as DashboardRegistersRouteImport } from './../../routes/dashboard/registers';
 import { Route as DashboardReportsRouteImport } from './../../routes/dashboard/reports';
@@ -109,11 +108,6 @@ const DashboardPermissionsRoute = DashboardPermissionsRouteImport.update({
 const DashboardPosRoute = DashboardPosRouteImport.update({
   id: '/pos',
   path: '/pos',
-  getParentRoute: () => DashboardRoute,
-} as any);
-const DashboardReceiptsRoute = DashboardReceiptsRouteImport.update({
-  id: '/receipts',
-  path: '/receipts',
   getParentRoute: () => DashboardRoute,
 } as any);
 const DashboardRefundsRoute = DashboardRefundsRouteImport.update({
@@ -282,7 +276,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/payments': typeof DashboardPaymentsRoute;
   '/dashboard/permissions': typeof DashboardPermissionsRoute;
   '/dashboard/pos': typeof DashboardPosRoute;
-  '/dashboard/receipts': typeof DashboardReceiptsRoute;
   '/dashboard/refunds': typeof DashboardRefundsRoute;
   '/dashboard/registers': typeof DashboardRegistersRoute;
   '/dashboard/reports': typeof DashboardReportsRoute;
@@ -324,7 +317,6 @@ export interface FileRoutesByTo {
   '/dashboard/payments': typeof DashboardPaymentsRoute;
   '/dashboard/permissions': typeof DashboardPermissionsRoute;
   '/dashboard/pos': typeof DashboardPosRoute;
-  '/dashboard/receipts': typeof DashboardReceiptsRoute;
   '/dashboard/refunds': typeof DashboardRefundsRoute;
   '/dashboard/registers': typeof DashboardRegistersRoute;
   '/dashboard/reports': typeof DashboardReportsRoute;
@@ -368,7 +360,6 @@ export interface FileRoutesById {
   '/dashboard/payments': typeof DashboardPaymentsRoute;
   '/dashboard/permissions': typeof DashboardPermissionsRoute;
   '/dashboard/pos': typeof DashboardPosRoute;
-  '/dashboard/receipts': typeof DashboardReceiptsRoute;
   '/dashboard/refunds': typeof DashboardRefundsRoute;
   '/dashboard/registers': typeof DashboardRegistersRoute;
   '/dashboard/reports': typeof DashboardReportsRoute;
@@ -413,7 +404,6 @@ export interface FileRouteTypes {
     | '/dashboard/payments'
     | '/dashboard/permissions'
     | '/dashboard/pos'
-    | '/dashboard/receipts'
     | '/dashboard/refunds'
     | '/dashboard/registers'
     | '/dashboard/reports'
@@ -455,7 +445,6 @@ export interface FileRouteTypes {
     | '/dashboard/payments'
     | '/dashboard/permissions'
     | '/dashboard/pos'
-    | '/dashboard/receipts'
     | '/dashboard/refunds'
     | '/dashboard/registers'
     | '/dashboard/reports'
@@ -498,7 +487,6 @@ export interface FileRouteTypes {
     | '/dashboard/payments'
     | '/dashboard/permissions'
     | '/dashboard/pos'
-    | '/dashboard/receipts'
     | '/dashboard/refunds'
     | '/dashboard/registers'
     | '/dashboard/reports'
@@ -621,13 +609,6 @@ declare module '@tanstack/react-router' {
       path: '/pos';
       fullPath: '/dashboard/pos';
       preLoaderRoute: typeof DashboardPosRouteImport;
-      parentRoute: typeof DashboardRoute;
-    };
-    '/dashboard/receipts': {
-      id: '/dashboard/receipts';
-      path: '/receipts';
-      fullPath: '/dashboard/receipts';
-      preLoaderRoute: typeof DashboardReceiptsRouteImport;
       parentRoute: typeof DashboardRoute;
     };
     '/dashboard/refunds': {
@@ -837,7 +818,6 @@ interface DashboardRouteChildren {
   DashboardPaymentsRoute: typeof DashboardPaymentsRoute;
   DashboardPermissionsRoute: typeof DashboardPermissionsRoute;
   DashboardPosRoute: typeof DashboardPosRoute;
-  DashboardReceiptsRoute: typeof DashboardReceiptsRoute;
   DashboardRefundsRoute: typeof DashboardRefundsRoute;
   DashboardRegistersRoute: typeof DashboardRegistersRoute;
   DashboardReportsRoute: typeof DashboardReportsRoute;
@@ -877,7 +857,6 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardPaymentsRoute: DashboardPaymentsRoute,
   DashboardPermissionsRoute: DashboardPermissionsRoute,
   DashboardPosRoute: DashboardPosRoute,
-  DashboardReceiptsRoute: DashboardReceiptsRoute,
   DashboardRefundsRoute: DashboardRefundsRoute,
   DashboardRegistersRoute: DashboardRegistersRoute,
   DashboardReportsRoute: DashboardReportsRoute,
